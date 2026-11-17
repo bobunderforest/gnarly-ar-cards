@@ -47,8 +47,31 @@ export type ShadowCatcherComponent = {
   opacity: number
 }
 
+export type RotationMoverComponent = {
+  type: 'rotationMover'
+  enabled: boolean
+  axis: 'x' | 'y' | 'z'
+  speed: number
+  phaseDegrees: number
+}
+
+export type LinearMoverComponent = {
+  type: 'linearMover'
+  enabled: boolean
+  offsetX: number
+  offsetY: number
+  offsetZ: number
+  duration: number
+  phaseDegrees: number
+}
+
 export type Component =
-  ModelComponent | LightComponent | ShadowComponent | ShadowCatcherComponent
+  | ModelComponent
+  | LightComponent
+  | ShadowComponent
+  | ShadowCatcherComponent
+  | RotationMoverComponent
+  | LinearMoverComponent
 
 export type ComponentType = Component['type']
 

@@ -34,6 +34,100 @@ export type ComponentDefinition<T extends ComponentType> = {
 export const componentDefinitions: {
   [T in ComponentType]: ComponentDefinition<T>
 } = {
+  rotationMover: {
+    label: 'Rotation Mover',
+    create: () => ({
+      type: 'rotationMover',
+      enabled: true,
+      axis: 'y',
+      speed: 90,
+      phaseDegrees: 0,
+    }),
+    fields: [
+      { key: 'enabled', label: 'Enabled', kind: 'boolean' },
+      {
+        key: 'axis',
+        label: 'Local axis',
+        kind: 'select',
+        options: [
+          { value: 'x', label: 'X' },
+          { value: 'y', label: 'Y' },
+          { value: 'z', label: 'Z' },
+        ],
+      },
+      {
+        key: 'speed',
+        label: 'Speed (°/s)',
+        kind: 'number',
+        min: -720,
+        max: 720,
+        step: 1,
+      },
+      {
+        key: 'phaseDegrees',
+        label: 'Phase (°)',
+        kind: 'number',
+        min: 0,
+        max: 360,
+        step: 1,
+      },
+    ],
+  },
+  linearMover: {
+    label: 'Linear Mover',
+    create: () => ({
+      type: 'linearMover',
+      enabled: true,
+      offsetX: 0,
+      offsetY: 0.1,
+      offsetZ: 0,
+      duration: 2,
+      phaseDegrees: 0,
+    }),
+    fields: [
+      { key: 'enabled', label: 'Enabled', kind: 'boolean' },
+      {
+        key: 'offsetX',
+        label: 'Travel X',
+        kind: 'number',
+        min: -5,
+        max: 5,
+        step: 0.01,
+      },
+      {
+        key: 'offsetY',
+        label: 'Travel Y',
+        kind: 'number',
+        min: -5,
+        max: 5,
+        step: 0.01,
+      },
+      {
+        key: 'offsetZ',
+        label: 'Travel Z',
+        kind: 'number',
+        min: -5,
+        max: 5,
+        step: 0.01,
+      },
+      {
+        key: 'duration',
+        label: 'Loop (s)',
+        kind: 'number',
+        min: 0.01,
+        max: 60,
+        step: 0.01,
+      },
+      {
+        key: 'phaseDegrees',
+        label: 'Phase (°)',
+        kind: 'number',
+        min: 0,
+        max: 360,
+        step: 1,
+      },
+    ],
+  },
   model: {
     label: 'Model',
     create: () => ({

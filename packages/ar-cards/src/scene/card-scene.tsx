@@ -11,11 +11,11 @@ import type {
   Vector3Tuple,
 } from '../../shared/card/schema'
 import { Model } from './model'
+import { ObjectMovers } from './object-movers'
 import { LightView, ShadowCatcherView } from './card-lights'
 import {
   SceneObjectRegistry,
   SceneObjectRegistryContext,
-  useSceneObjectRegistry,
 } from './scene-object-registry'
 
 export type CardAssetUrls = {
@@ -66,14 +66,12 @@ type SceneNodeProps = {
 function SceneNode({ object, scene }: SceneNodeProps) {
   const { id, transform } = object
   const { onObjectRef, onObjectClick } = scene
-  const registry = useSceneObjectRegistry()
 
   const registerObject = useCallback(
     (group: Object3D | null) => {
-      registry.register(id, group)
       onObjectRef?.(id, group)
     },
-    [id, onObjectRef, registry],
+    [id, onObjectRef],
   )
 
   const selectOnClick = (event: ThreeEvent<MouseEvent>) => {
@@ -89,18 +87,20 @@ function SceneNode({ object, scene }: SceneNodeProps) {
       scale={transform.scale}
       onClick={onObjectClick ? selectOnClick : undefined}
     >
-      {object.components.map((component) => (
-        <ComponentView
-          key={component.type}
-          component={component}
-          object={object}
-          scene={scene}
-        />
-      ))}
-      {scene.renderObjectExtras?.(object)}
-      {childrenOf(scene.card, id).map((child) => (
-        <SceneNode key={child.id} object={child} scene={scene} />
-      ))}
+      <ObjectMovers object={object}>
+        {object.components.map((component) => (
+          <ComponentView
+            key={component.type}
+            component={component}
+            object={object}
+            scene={scene}
+          />
+        ))}
+        {scene.renderObjectExtras?.(object)}
+        {childrenOf(scene.card, id).map((child) => (
+          <SceneNode key={child.id} object={child} scene={scene} />
+        ))}
+      </ObjectMovers>
     </group>
   )
 }
@@ -122,6 +122,8 @@ function ComponentView({
       return <LightView light={component} shadow={shadow} />
     case 'shadowCatcher':
       return <ShadowCatcherView catcher={component} />
+    case 'rotationMover':
+    case 'linearMover':
     case 'shadow':
       return null
   }
