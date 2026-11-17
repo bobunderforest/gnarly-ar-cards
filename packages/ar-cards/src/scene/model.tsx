@@ -8,25 +8,28 @@ import { useImageTarget } from '../xr8/image-target'
 type Props = {
   url: string
   largestDimension?: number
-  standUpOnCard?: boolean
+  castShadow?: boolean
+  receiveShadow?: boolean
 }
 
 export function Model({
   url,
   largestDimension = 0.8,
-  standUpOnCard = true,
+  castShadow = false,
+  receiveShadow = false,
 }: Props) {
   const gltf = useGLTF(url)
   const { animations } = gltf
   const { isFound } = useImageTarget()
 
-  const ownSceneCopy = useMemo(() => {
-    const copy = cloneSkinned(gltf.scene)
-    copy.traverse((child) => {
-      child.castShadow = true
+  const ownSceneCopy = useMemo(() => cloneSkinned(gltf.scene), [gltf.scene])
+
+  useEffect(() => {
+    ownSceneCopy.traverse((child) => {
+      child.castShadow = castShadow
+      child.receiveShadow = receiveShadow
     })
-    return copy
-  }, [gltf.scene])
+  }, [ownSceneCopy, castShadow, receiveShadow])
 
   const fitToCard = useMemo(() => {
     ownSceneCopy.updateMatrixWorld(true)
@@ -59,13 +62,8 @@ export function Model({
   })
 
   return (
-    <group rotation={standUpOnCard ? [Math.PI / 2, 0, 0] : [0, 0, 0]}>
-      <group scale={fitToCard.scale}>
-        <primitive
-          object={ownSceneCopy}
-          position={fitToCard.baseOnCardSurface}
-        />
-      </group>
+    <group scale={fitToCard.scale}>
+      <primitive object={ownSceneCopy} position={fitToCard.baseOnCardSurface} />
     </group>
   )
 }

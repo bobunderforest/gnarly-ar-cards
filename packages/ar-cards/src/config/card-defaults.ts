@@ -1,0 +1,31 @@
+export const cardDefaults = {
+  modelLargestDimension: 0.8,
+  lightColor: '#ffffff',
+  pointLightIntensity: 1,
+  pointLightDistance: 2,
+  lightDecay: 0,
+  directionalLightIntensity: 1,
+  markerAspectWidthOverHeight: 3 / 4,
+  shadow: {
+    mapSize: 1024,
+    bias: -0.0005,
+    normalBias: 0,
+    softness: 1,
+    coverage: 1,
+    near: 0.01,
+    far: 5,
+  },
+  shadowCatcher: {
+    name: 'Shadow Catcher',
+    position: [0, 0.001, 0],
+    size: 2,
+    opacity: 0.3,
+  },
+  sun: {
+    name: 'Sun',
+    color: '#fff1c9',
+    intensity: 1.2,
+    position: [0.41, 0.615, 0.307],
+    rotationDegrees: [22.74, -6.39, -31.02],
+  },
+} as const

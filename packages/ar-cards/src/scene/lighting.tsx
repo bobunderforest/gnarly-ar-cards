@@ -1,37 +1,44 @@
 import { Environment, Lightformer } from '@react-three/drei'
+import {
+  sunHighlightPosition,
+  type EnvironmentSettings,
+} from '../../shared/settings/environment'
+import { lightsEveryScope } from './scoped-lighting'
 
-const SKY_COLOR = '#9fd3ff'
-const SUN_COLOR = '#fff1c9'
-const GROUND_COLOR = '#8fbf6a'
+const FACING_UP = -Math.PI / 2
+const WORLD_CENTER: [number, number, number] = [0, 0, 0]
 
-const SUN_POSITION: [number, number, number] = [4, 6, 3]
-
-export function Lighting() {
+export function Lighting({
+  environment,
+}: {
+  environment: EnvironmentSettings
+}) {
   return (
     <>
-      <ambientLight intensity={0.3} />
-      <directionalLight
-        position={SUN_POSITION}
-        color={SUN_COLOR}
-        intensity={1.2}
+      <ambientLight
+        ref={lightsEveryScope}
+        intensity={environment.ambientIntensity}
       />
-      <Environment resolution={256}>
-        <color attach="background" args={[SKY_COLOR]} />
+      <Environment
+        key={JSON.stringify(environment)}
+        resolution={environment.resolution}
+      >
+        <color attach="background" args={[environment.skyColor]} />
         <Lightformer
           form="circle"
-          color={SUN_COLOR}
-          intensity={8}
-          position={SUN_POSITION}
-          scale={2}
-          target={[0, 0, 0]}
+          color={environment.sunColor}
+          intensity={environment.sunIntensity}
+          position={sunHighlightPosition(environment)}
+          scale={environment.sunSize}
+          target={WORLD_CENTER}
         />
         <Lightformer
           form="rect"
-          color={GROUND_COLOR}
-          intensity={1}
-          position={[0, -5, 0]}
-          rotation-x={-Math.PI / 2}
-          scale={[40, 40, 1]}
+          color={environment.groundColor}
+          intensity={environment.groundIntensity}
+          position={[0, -environment.groundDepth, 0]}
+          rotation-x={FACING_UP}
+          scale={[environment.groundSize, environment.groundSize, 1]}
         />
       </Environment>
     </>
