@@ -12,14 +12,64 @@ import type {
   ShadowCatcherComponent,
   ShadowComponent,
   Vector3Tuple,
-} from '../../shared/card/schema'
-import { useSceneObjectRegistry } from './scene-object-registry'
+} from '../card/schema.ts'
+import { useSceneObjectRegistry } from './scene-object-registry.tsx'
 
 const LOCAL_DOWN: Vector3Tuple = [0, -1, 0]
+
+type AppliedShadowBox = { halfExtent: number; near: number; far: number }
 
 const worldScale = new Vector3()
 
 const cardUnitInWorld = (object: Object3D) => object.getWorldScale(worldScale).x
+
+const resizeShadowMap = (
+  light: PointLight | DirectionalLight,
+  mapSize: number,
+) => {
+  light.shadow.mapSize.set(mapSize, mapSize)
+  light.shadow.map?.dispose()
+  light.shadow.map = null
+}
+
+const scalePointLight = (
+  pointLight: PointLight,
+  light: LightComponent,
+  shadow: ShadowComponent | undefined,
+) => {
+  const scale = cardUnitInWorld(pointLight)
+  pointLight.distance = light.distance * scale
+  pointLight.intensity = light.intensity * scale ** light.decay
+  if (!shadow?.castShadow) return
+  const shadowCamera = pointLight.shadow.camera
+  const near = shadow.near * scale
+  const far = shadow.far * scale
+  if (shadowCamera.near === near && shadowCamera.far === far) return
+  shadowCamera.near = near
+  shadowCamera.far = far
+  shadowCamera.updateProjectionMatrix()
+}
+
+const aimDirectionalLight = (
+  directional: DirectionalLight,
+  aimTarget: Object3D,
+) => {
+  if (directional.target !== aimTarget) directional.target = aimTarget
+}
+
+const fitDirectionalShadowBox = (
+  directional: DirectionalLight,
+  box: AppliedShadowBox,
+) => {
+  const camera = directional.shadow.camera
+  camera.left = -box.halfExtent
+  camera.right = box.halfExtent
+  camera.top = box.halfExtent
+  camera.bottom = -box.halfExtent
+  camera.near = box.near
+  camera.far = box.far
+  camera.updateProjectionMatrix()
+}
 
 const useShadowMapSize = (
   light: PointLight | DirectionalLight | null,
@@ -28,9 +78,7 @@ const useShadowMapSize = (
   const mapSize = shadow?.mapSize
   useEffect(() => {
     if (!light?.shadow || !mapSize) return
-    light.shadow.mapSize.set(mapSize, mapSize)
-    light.shadow.map?.dispose()
-    light.shadow.map = null
+    resizeShadowMap(light, mapSize)
   }, [light, mapSize])
 }
 
@@ -59,18 +107,7 @@ function PointLightView({ light, shadow }: LightViewProps) {
   useShadowMapSize(pointLight, shadow)
 
   useFrame(() => {
-    if (!pointLight) return
-    const scale = cardUnitInWorld(pointLight)
-    pointLight.distance = light.distance * scale
-    pointLight.intensity = light.intensity * scale ** light.decay
-    if (!shadow?.castShadow) return
-    const shadowCamera = pointLight.shadow.camera
-    const near = shadow.near * scale
-    const far = shadow.far * scale
-    if (shadowCamera.near === near && shadowCamera.far === far) return
-    shadowCamera.near = near
-    shadowCamera.far = far
-    shadowCamera.updateProjectionMatrix()
+    if (pointLight) scalePointLight(pointLight, light, shadow)
   })
 
   return (
@@ -82,8 +119,6 @@ function PointLightView({ light, shadow }: LightViewProps) {
     />
   )
 }
-
-type AppliedShadowBox = { halfExtent: number; near: number; far: number }
 
 const sameBox = (a: AppliedShadowBox | null, b: AppliedShadowBox) =>
   a?.halfExtent === b.halfExtent && a.near === b.near && a.far === b.far
@@ -97,8 +132,10 @@ function DirectionalLightView({ light, shadow }: LightViewProps) {
 
   useFrame(() => {
     if (!directional || !ownRotationAim) return
-    const aimTarget = registry.find(light.aimTargetId) ?? ownRotationAim
-    if (directional.target !== aimTarget) directional.target = aimTarget
+    aimDirectionalLight(
+      directional,
+      registry.find(light.aimTargetId) ?? ownRotationAim,
+    )
 
     if (!shadow?.castShadow) return
     const scale = cardUnitInWorld(directional)
@@ -109,14 +146,7 @@ function DirectionalLightView({ light, shadow }: LightViewProps) {
     }
     if (sameBox(appliedBox.current, box)) return
     appliedBox.current = box
-    const camera = directional.shadow.camera
-    camera.left = -box.halfExtent
-    camera.right = box.halfExtent
-    camera.top = box.halfExtent
-    camera.bottom = -box.halfExtent
-    camera.near = box.near
-    camera.far = box.far
-    camera.updateProjectionMatrix()
+    fitDirectionalShadowBox(directional, box)
   })
 
   return (

@@ -1,7 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import type { AppSettings } from '../../../../shared/settings/app-settings'
-import type { EnvironmentSettings } from '../../../../shared/settings/environment'
-import { editorApi } from '../api-client'
+import type { AppSettings, EnvironmentSettings } from '@gnarlycode/ar-cards'
+import { editorApi } from '../app/api-client'
 
 type Listener = () => void
 

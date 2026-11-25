@@ -1,5 +1,5 @@
-import type { AssetKind } from '../../config/content-layout.ts'
-import { cardDefaults } from '../../config/card-defaults.ts'
+import type { AssetKind } from '../config/content-layout.ts'
+import { cardDefaults } from '../config/card-defaults.ts'
 import {
   createTransform,
   definitionOf,

@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useState, type ReactNode } from 'react'
 import type { ThreeEvent } from '@react-three/fiber'
 import { MathUtils, type Object3D } from 'three'
-import { childrenOf, componentOf } from '../../shared/card/document'
+import { childrenOf, componentOf } from '../card/document.ts'
 import type {
   CardDocument,
   Component,
@@ -9,14 +9,14 @@ import type {
   SceneObject,
   ShadowComponent,
   Vector3Tuple,
-} from '../../shared/card/schema'
-import { Model } from './model'
-import { ObjectMovers } from './object-movers'
-import { LightView, ShadowCatcherView } from './card-lights'
+} from '../card/schema.ts'
+import { Model } from './model.tsx'
+import { ObjectMovers } from './object-movers.tsx'
+import { LightView, ShadowCatcherView } from './card-lights.tsx'
 import {
   SceneObjectRegistry,
   SceneObjectRegistryContext,
-} from './scene-object-registry'
+} from './scene-object-registry.tsx'
 
 export type CardAssetUrls = {
   modelUrl: (file: string) => string | null
@@ -47,9 +47,13 @@ export function CardScene(props: CardSceneProps) {
 
 export function CardObjects(props: CardSceneProps) {
   const [registry] = useState(() => new SceneObjectRegistry())
+  const registerCardCenter = useCallback(
+    (group: Object3D | null) => registry.registerCardCenter(group),
+    [registry],
+  )
   return (
     <SceneObjectRegistryContext.Provider value={registry}>
-      <group ref={registry.registerCardCenter}>
+      <group ref={registerCardCenter}>
         {childrenOf(props.card, null).map((object) => (
           <SceneNode key={object.id} object={object} scene={props} />
         ))}

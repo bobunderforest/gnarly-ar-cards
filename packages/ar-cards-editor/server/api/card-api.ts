@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { editorServerConfig } from '../../../config/editor-server.ts'
+import { editorServerConfig } from '../../config/editor-server.ts'
 import {
   apiRoutes,
   matchRoute,
@@ -8,14 +8,14 @@ import {
   type CreateCardRequest,
   type RouteParams,
   UPLOAD_FILE_NAME_HEADER,
-} from '../../../shared/api/contract.ts'
+} from '../../api/contract.ts'
 import {
   deleteAsset,
   importAsset,
   listAssetLibrary,
   parseAssetKind,
 } from '../content/asset-library.ts'
-import { assetPipelineConfig } from '../../../config/asset-pipeline.ts'
+import { projectConfig } from '../../project/current-project.ts'
 import {
   assertCardExists,
   createCard,
@@ -132,7 +132,7 @@ const endpoints: Endpoint[] = [
       importAsset(
         parseAssetKind(kind!),
         uploadedFileName(req),
-        await readBody(req, assetPipelineConfig.maxUploadBytes),
+        await readBody(req, projectConfig.assetPipeline.maxUploadBytes),
       ),
   },
   {

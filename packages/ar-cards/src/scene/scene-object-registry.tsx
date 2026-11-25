@@ -1,6 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { Object3D } from 'three'
-import { CARD_CENTER_TARGET } from '../../shared/card/schema'
+import { CARD_CENTER_TARGET } from '../card/schema.ts'
 
 export class SceneObjectRegistry {
   private readonly objects = new Map<string, Object3D>()

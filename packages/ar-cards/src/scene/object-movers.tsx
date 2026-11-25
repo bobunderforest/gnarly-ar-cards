@@ -1,9 +1,9 @@
 import { useCallback, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { MathUtils, type Group } from 'three'
-import { componentOf } from '../../shared/card/document'
-import type { SceneObject } from '../../shared/card/schema'
-import { useSceneObjectRegistry } from './scene-object-registry'
+import { componentOf } from '../card/document.ts'
+import type { SceneObject } from '../card/schema.ts'
+import { useSceneObjectRegistry } from './scene-object-registry.tsx'
 
 export function ObjectMovers({
   object,

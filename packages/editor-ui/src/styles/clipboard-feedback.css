@@ -1,0 +1,25 @@
+@layer components {
+  [data-clipboard='copied'] {
+    background: color-mix(
+      in srgb,
+      var(--color-accent) 22%,
+      transparent
+    ) !important;
+  }
+
+  [data-clipboard='pasted'] {
+    background: color-mix(
+      in srgb,
+      var(--color-success) 25%,
+      transparent
+    ) !important;
+  }
+
+  [data-clipboard='rejected'] {
+    background: color-mix(
+      in srgb,
+      var(--color-danger) 25%,
+      transparent
+    ) !important;
+  }
+}

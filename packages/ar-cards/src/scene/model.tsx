@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { AnimationMixer, Box3, Vector3 } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
-import { useImageTarget } from '../xr8/image-target'
+import { useIsCardFound } from './card-found.tsx'
 
 type Props = {
   url: string
@@ -20,7 +20,7 @@ export function Model({
 }: Props) {
   const gltf = useGLTF(url)
   const { animations } = gltf
-  const { isFound } = useImageTarget()
+  const isFound = useIsCardFound()
 
   const ownSceneCopy = useMemo(() => cloneSkinned(gltf.scene), [gltf.scene])
 

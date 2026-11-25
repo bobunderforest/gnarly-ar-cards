@@ -1,6 +1,12 @@
 import type { MouseEvent } from 'react'
-import { catalogueHref } from '../routes'
+import { catalogueHref } from '../app/routes'
 import { SettingsButton } from '../settings/settings-button'
+import {
+  Button,
+  ButtonGroup,
+  SegmentedControl,
+  type SegmentOption,
+} from '@gnarlycode/editor-ui'
 import {
   canRedo,
   canUndo,
@@ -8,12 +14,12 @@ import {
   useEditorState,
   useEditorStore,
   type GizmoMode,
-} from './editor-store'
+} from './state/editor-store'
 
-const gizmoModes: { mode: GizmoMode; label: string; key: string }[] = [
-  { mode: 'translate', label: 'Move', key: 'W' },
-  { mode: 'rotate', label: 'Rotate', key: 'E' },
-  { mode: 'scale', label: 'Scale', key: 'R' },
+const gizmoModes: SegmentOption<GizmoMode>[] = [
+  { value: 'translate', label: 'Move', title: 'Move (W)' },
+  { value: 'rotate', label: 'Rotate', title: 'Rotate (E)' },
+  { value: 'scale', label: 'Scale', title: 'Scale (R)' },
 ]
 
 export function Toolbar() {
@@ -31,24 +37,21 @@ export function Toolbar() {
   }
 
   return (
-    <header className="toolbar">
+    <header
+      className="
+        flex items-center gap-12 border-b border-edge bg-panel px-12 py-6
+      "
+    >
       <a href={catalogueHref} onClick={confirmLeaveIfUnsaved}>
         ← Cards
       </a>
-      <strong className="toolbar-title">{title}</strong>
-      <div className="segmented">
-        {gizmoModes.map(({ mode, label, key }) => (
-          <button
-            key={mode}
-            className={mode === gizmoMode ? 'active' : ''}
-            title={`${label} (${key})`}
-            onClick={() => store.setGizmoMode(mode)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className="segmented">
+      <strong>{title}</strong>
+      <SegmentedControl
+        options={gizmoModes}
+        value={gizmoMode}
+        onChange={store.setGizmoMode}
+      />
+      <ButtonGroup>
         <button
           title="Undo (Ctrl+Z)"
           aria-label="Undo"
@@ -65,17 +68,17 @@ export function Toolbar() {
         >
           ↷
         </button>
-      </div>
-      <span className="toolbar-spacer" />
-      {saveError && <span className="error-text">{saveError}</span>}
-      <button
-        className="primary"
+      </ButtonGroup>
+      <span className="flex-1" />
+      {saveError && <span className="text-danger">{saveError}</span>}
+      <Button
+        variant="primary"
         disabled={saving || !unsaved}
         title="Save (Ctrl+S)"
         onClick={store.save}
       >
         {saving ? 'Saving…' : unsaved ? 'Save •' : 'Saved'}
-      </button>
+      </Button>
       <SettingsButton />
     </header>
   )

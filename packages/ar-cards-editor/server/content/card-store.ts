@@ -8,43 +8,37 @@ import {
   writeFile,
 } from 'node:fs/promises'
 import { renameMarkerFiles } from './marker-processing.ts'
-import { contentLayout } from '../../../config/content-layout.ts'
 import {
+  contentLayout,
   cardDir,
   cardDocumentPath,
   markerDataPath,
-} from '../../../shared/card/content-paths.ts'
-import {
   compareCardIds,
   createCardDocument,
   isValidCardId,
   parseCardDocument,
-} from '../../../shared/card/document.ts'
-import {
   markerInfoFromTarget,
   type MarkerTargetData,
-} from '../../../shared/card/marker.ts'
-import type {
-  CardDetails,
-  CardDocument,
-  CardSummary,
-  MarkerInfo,
-} from '../../../shared/card/schema.ts'
+  type CardDetails,
+  type CardDocument,
+  type CardSummary,
+  type MarkerInfo,
+} from '@gnarlycode/ar-cards'
 import { badRequest, conflict, notFound } from '../http/http-error.ts'
-import { absolutePath } from '../paths.ts'
+import { absolutePath } from '../../project/paths.ts'
 
-const exists = (repoRelativePath: string) =>
-  access(absolutePath(repoRelativePath)).then(
+const exists = (projectRelativePath: string) =>
+  access(absolutePath(projectRelativePath)).then(
     () => true,
     () => false,
   )
 
-const readJson = async (repoRelativePath: string): Promise<unknown> =>
-  JSON.parse(await readFile(absolutePath(repoRelativePath), 'utf8'))
+const readJson = async (projectRelativePath: string): Promise<unknown> =>
+  JSON.parse(await readFile(absolutePath(projectRelativePath), 'utf8'))
 
-const writeJson = (repoRelativePath: string, value: unknown) =>
+const writeJson = (projectRelativePath: string, value: unknown) =>
   writeFile(
-    absolutePath(repoRelativePath),
+    absolutePath(projectRelativePath),
     `${JSON.stringify(value, null, 2)}\n`,
   )
 

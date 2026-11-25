@@ -1,27 +1,20 @@
-import type { DragEvent } from 'react'
-import type { AssetKind } from '../../../../config/content-layout'
+import { createDragChannel } from '@gnarlycode/editor-ui'
+import type { AssetKind } from '@gnarlycode/ar-cards'
 
-const assetMimeType = (kind: AssetKind) => `application/x-card-asset-${kind}`
+const assetChannel = (kind: AssetKind) =>
+  createDragChannel(`application/x-card-asset-${kind}`)
+
+type DragSource = { dataTransfer: DataTransfer }
+type DragProbe = { dataTransfer: DataTransfer | null }
 
 export const startAssetDrag = (
-  event: DragEvent,
+  event: DragSource,
   kind: AssetKind,
   file: string,
-) => {
-  event.dataTransfer.setData(assetMimeType(kind), file)
-  event.dataTransfer.setData('text/plain', file)
-  event.dataTransfer.effectAllowed = 'copy'
-}
+) => assetChannel(kind).start(event, file)
 
-export const isDraggingAsset = (
-  event: { dataTransfer: DataTransfer | null },
-  kind: AssetKind,
-) => event.dataTransfer?.types.includes(assetMimeType(kind)) ?? false
+export const isDraggingAsset = (event: DragProbe, kind: AssetKind) =>
+  assetChannel(kind).isDragging(event)
 
-export const draggedAssetFile = (
-  event: { dataTransfer: DataTransfer | null },
-  kind: AssetKind,
-) => event.dataTransfer?.getData(assetMimeType(kind)) || null
-
-export const isDraggingOsFiles = (event: DragEvent) =>
-  event.dataTransfer.types.includes('Files')
+export const draggedAssetFile = (event: DragProbe, kind: AssetKind) =>
+  assetChannel(kind).read(event)

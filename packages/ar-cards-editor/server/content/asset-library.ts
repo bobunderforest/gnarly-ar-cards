@@ -13,20 +13,19 @@ import {
   assetKinds,
   contentLayout,
   type AssetKind,
-} from '../../../config/content-layout.ts'
-import { optimizeAsset } from '../../../asset-pipeline/optimize-asset.ts'
-import type { AssetInfo, AssetLibrary } from '../../../shared/api/contract.ts'
-import {
   assetPath,
   assetSourcePath,
   baseNameOf,
   isAssetFile,
   isAssetSourceFile,
   optimizedAssetFileFor,
-} from '../../../shared/card/content-paths.ts'
-import { referencedAssets } from '../../../shared/card/document.ts'
+  referencedAssets,
+} from '@gnarlycode/ar-cards'
+import { optimizeAsset } from '../../asset-pipeline/optimize-asset.ts'
+import type { AssetInfo, AssetLibrary } from '../../api/contract.ts'
 import { badRequest, conflict, notFound } from '../http/http-error.ts'
-import { absolutePath } from '../paths.ts'
+import { absolutePath } from '../../project/paths.ts'
+import { projectConfig } from '../../project/current-project.ts'
 import { listCardIds, readCardDocument } from './card-store.ts'
 
 const UNSAFE_FILE_NAME_CHARACTERS = /[^\w\-. ()]/g
@@ -41,8 +40,8 @@ export const parseAssetKind = (kind: string) => {
   return kind
 }
 
-const filesIn = async (repoRelativeDir: string) => {
-  const entries = await readdir(absolutePath(repoRelativeDir), {
+const filesIn = async (projectRelativeDir: string) => {
+  const entries = await readdir(absolutePath(projectRelativeDir), {
     withFileTypes: true,
   }).catch(() => [])
   return entries.filter((entry) => entry.isFile()).map((entry) => entry.name)
@@ -124,7 +123,12 @@ const optimizeInScratchDir = async (
   )
   await writeFile(scratchSource, upload)
   try {
-    await optimizeAsset(kind, scratchSource, scratchOutput)
+    await optimizeAsset(
+      kind,
+      scratchSource,
+      scratchOutput,
+      projectConfig.assetPipeline,
+    )
   } catch (error) {
     await rm(scratchDir, { recursive: true, force: true })
     throw badRequest(

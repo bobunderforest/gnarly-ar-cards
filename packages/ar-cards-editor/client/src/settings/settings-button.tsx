@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
-import {
-  defaultAppSettings,
-  isValidAppUrl,
-} from '../../../../shared/settings/app-settings'
+import { useRef, useState, type FormEvent } from 'react'
+import { defaultAppSettings, isValidAppUrl } from '@gnarlycode/ar-cards'
+import { Button, Dialog, IconButton } from '@gnarlycode/editor-ui'
 import { saveAppSettings, useAppSettings } from './app-settings-store'
 
 export function SettingsButton() {
@@ -10,14 +8,17 @@ export function SettingsButton() {
   useAppSettings()
   return (
     <>
-      <button
-        className="icon-button gear-button"
+      <IconButton
+        className="
+          p-4 leading-0 text-muted
+          hover:text-text
+        "
         title="App settings"
         aria-label="App settings"
         onClick={() => setOpen(true)}
       >
         <GearIcon />
-      </button>
+      </IconButton>
       {open && <SettingsModal onClose={() => setOpen(false)} />}
     </>
   )
@@ -28,13 +29,7 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
   const [appUrl, setAppUrl] = useState(settings.appUrl)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const dialog = useRef<HTMLDialogElement>(null)
   const urlInput = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    dialog.current?.showModal()
-    urlInput.current?.focus()
-  }, [])
 
   const urlProblem =
     appUrl.trim() && !isValidAppUrl(appUrl.trim())
@@ -55,53 +50,42 @@ function SettingsModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <dialog
-      ref={dialog}
-      className="modal"
+    <Dialog
+      title="App settings"
+      initialFocus={urlInput}
       onClose={onClose}
-      onClick={(event) => event.target === dialog.current && onClose()}
-    >
-      <form onSubmit={save}>
-        <header className="modal-header">
-          <h2>App settings</h2>
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="Close"
-            onClick={onClose}
-          >
-            ×
-          </button>
-        </header>
-        <label className="modal-field">
-          <span>App URL</span>
-          <input
-            ref={urlInput}
-            value={appUrl}
-            placeholder="https://cards.example.com/"
-            onChange={(event) => setAppUrl(event.target.value)}
-          />
-          <span className="muted small">
-            Deployed AR app address. Card QR codes open it and preload the
-            card's models.
-          </span>
-          {urlProblem && <span className="error-text">{urlProblem}</span>}
-        </label>
-        {error && <p className="error-text">{error}</p>}
-        <footer className="modal-footer">
+      onSubmit={save}
+      footer={
+        <>
           <button type="button" onClick={onClose}>
             Cancel
           </button>
-          <button
+          <Button
             type="submit"
-            className="primary"
+            variant="primary"
             disabled={saving || urlProblem !== null}
           >
             {saving ? 'Saving…' : 'Save'}
-          </button>
-        </footer>
-      </form>
-    </dialog>
+          </Button>
+        </>
+      }
+    >
+      <label className="flex flex-col gap-6">
+        <span>App URL</span>
+        <input
+          ref={urlInput}
+          value={appUrl}
+          placeholder="https://cards.example.com/"
+          onChange={(event) => setAppUrl(event.target.value)}
+        />
+        <span className="text-caption text-muted">
+          Deployed AR app address. Card QR codes open it and preload the card's
+          models.
+        </span>
+        {urlProblem && <span className="text-danger">{urlProblem}</span>}
+      </label>
+      {error && <p className="mb-0 text-danger">{error}</p>}
+    </Dialog>
   )
 }
 

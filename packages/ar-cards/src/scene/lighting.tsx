@@ -2,8 +2,8 @@ import { Environment, Lightformer } from '@react-three/drei'
 import {
   sunHighlightPosition,
   type EnvironmentSettings,
-} from '../../shared/settings/environment'
-import { lightsEveryScope } from './scoped-lighting'
+} from '../settings/environment.ts'
+import { lightsEveryScope } from './scoped-lighting.tsx'
 
 const FACING_UP = -Math.PI / 2
 const WORLD_CENTER: [number, number, number] = [0, 0, 0]

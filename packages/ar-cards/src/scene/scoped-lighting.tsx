@@ -3,6 +3,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -37,22 +38,22 @@ const isShownInWorld = (object: Object3D) => {
 }
 
 export function ScopedLightingRenderer({ children }: { children: ReactNode }) {
-  const scopes = useMemo(() => new Set<LightScope>(), [])
+  const scopes = useRef(new Set<LightScope>())
 
   const registry = useMemo<ScopeRegistry>(
     () => ({
       add: (root) => {
-        const scope = { root, layer: firstFreeLayer(scopes) }
-        scopes.add(scope)
+        const scope = { root, layer: firstFreeLayer(scopes.current) }
+        scopes.current.add(scope)
         return scope
       },
-      remove: (scope) => void scopes.delete(scope),
+      remove: (scope) => void scopes.current.delete(scope),
     }),
-    [scopes],
+    [],
   )
 
   useFrame(({ gl, scene, camera }) => {
-    for (const scope of scopes)
+    for (const scope of scopes.current)
       scope.root.traverse((object) => object.layers.set(scope.layer))
 
     const autoClear = gl.autoClear
@@ -60,7 +61,7 @@ export function ScopedLightingRenderer({ children }: { children: ReactNode }) {
     gl.clear()
     camera.layers.set(SHARED_LAYER)
     gl.render(scene, camera)
-    for (const scope of scopes) {
+    for (const scope of scopes.current) {
       if (!isShownInWorld(scope.root)) continue
       camera.layers.set(scope.layer)
       gl.render(scene, camera)

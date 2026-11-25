@@ -1,7 +1,11 @@
-import { editorServerConfig } from '../../config/editor-server.ts'
-import type { AssetKind } from '../../config/content-layout.ts'
-import type { CardDetails, CardDocument, CardSummary } from '../card/schema.ts'
-import type { AppSettings } from '../settings/app-settings.ts'
+import { editorServerConfig } from '../config/editor-server.ts'
+import type {
+  AssetKind,
+  CardDetails,
+  CardDocument,
+  CardSummary,
+  AppSettings,
+} from '@gnarlycode/ar-cards'
 
 const api = editorServerConfig.apiPrefix
 

@@ -1,0 +1,19 @@
+@layer components {
+  .ui-color-picker.react-colorful {
+    width: 100%;
+    height: 140px;
+  }
+
+  .ui-color-picker .react-colorful__saturation {
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  }
+
+  .ui-color-picker .react-colorful__last-control {
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  }
+
+  .ui-color-picker .react-colorful__pointer {
+    width: 16px;
+    height: 16px;
+  }
+}

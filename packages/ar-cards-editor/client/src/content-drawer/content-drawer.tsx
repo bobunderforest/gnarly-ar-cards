@@ -1,17 +1,31 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react'
-import { assetKinds, type AssetKind } from '../../../../config/content-layout'
-import type { AssetInfo, AssetLibrary } from '../../../../shared/api/contract'
+import { useEffect, useRef, useState } from 'react'
 import {
+  assetKinds,
+  type AssetKind,
   acceptedUploadTypes,
   assetKindForSourceFile,
   optimizedAssetFileFor,
-} from '../../../../shared/card/content-paths'
-import { assetUrl, editorApi } from '../api-client'
-import { isDraggingOsFiles, startAssetDrag } from './asset-drag'
+} from '@gnarlycode/ar-cards'
+import type { AssetInfo, AssetLibrary } from '../../../api/contract'
+import { assetUrl, editorApi } from '../app/api-client'
+import {
+  cns,
+  FileButton,
+  IconButton,
+  isDraggingFiles,
+  SegmentedControl,
+  Tile,
+  TileGrid,
+  useDropTarget,
+} from '@gnarlycode/editor-ui'
+import { startAssetDrag } from './asset-drag'
 
-const kindLabels: Record<AssetKind, { title: string; icon: string }> = {
-  model: { title: 'Models', icon: '◆' },
-  song: { title: 'Songs', icon: '♪' },
+const kindLabels: Record<
+  AssetKind,
+  { title: string; icon: string; iconClass: string }
+> = {
+  model: { title: 'Models', icon: '◆', iconClass: 'text-asset-model' },
+  song: { title: 'Songs', icon: '♪', iconClass: 'text-asset-song' },
 }
 
 const BYTES_PER_KB = 1024
@@ -23,6 +37,9 @@ const formatSize = (bytes: number) => {
     : `${(kilobytes / BYTES_PER_KB).toFixed(1)} MB`
 }
 
+const usageCountText = (asset: AssetInfo) =>
+  `${asset.usedByCardIds.length} ${asset.usedByCardIds.length === 1 ? 'card' : 'cards'}`
+
 const usageText = (asset: AssetInfo) =>
   asset.usedByCardIds.length
     ? `Used by ${asset.usedByCardIds.join(', ')}`
@@ -33,6 +50,7 @@ type Props = {
   onAssetsChange: (assets: AssetLibrary) => void
   onAssetDragChange?: (kind: AssetKind | null) => void
   onClose?: () => void
+  className?: string
 }
 
 export function ContentDrawer({
@@ -40,12 +58,12 @@ export function ContentDrawer({
   onAssetsChange,
   onAssetDragChange,
   onClose,
+  className,
 }: Props) {
   const [activeKind, setActiveKind] = useState<AssetKind>('model')
   const [filter, setFilter] = useState('')
   const [busyMessage, setBusyMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [receivingFiles, setReceivingFiles] = useState(false)
   const preview = useSongPreview()
 
   const existingFiles = (kind: AssetKind) =>
@@ -93,71 +111,74 @@ export function ContentDrawer({
     }
   }
 
-  const acceptOsFiles = (event: DragEvent) => {
-    if (!isDraggingOsFiles(event)) return
-    event.preventDefault()
-    setReceivingFiles(true)
-  }
-
-  const importDroppedFiles = (event: DragEvent) => {
-    if (!isDraggingOsFiles(event)) return
-    event.preventDefault()
-    setReceivingFiles(false)
-    importFiles([...event.dataTransfer.files])
-  }
+  const fileDrop = useDropTarget({
+    accepts: isDraggingFiles,
+    onDrop: (event) => importFiles([...event.dataTransfer.files]),
+  })
 
   const visibleAssets = assets[activeKind].filter((asset) =>
     asset.file.toLowerCase().includes(filter.trim().toLowerCase()),
   )
 
+  const emptyText = filter
+    ? 'No match.'
+    : `No ${kindLabels[activeKind].title.toLowerCase()} yet. Import or drop files here.`
+
   return (
     <section
-      className={`content-drawer ${receivingFiles ? 'receiving-files' : ''}`}
-      onDragOver={acceptOsFiles}
-      onDragLeave={() => setReceivingFiles(false)}
-      onDrop={importDroppedFiles}
+      className={cns(
+        `
+          flex min-h-200 flex-col overflow-hidden rounded-lg border border-edge
+          bg-panel
+        `,
+        fileDrop.over &&
+          'outline-2 -outline-offset-4 outline-accent outline-dashed',
+        className,
+      )}
+      {...fileDrop.handlers}
     >
-      <header className="drawer-header">
-        <div className="segmented">
-          {assetKinds.map((kind) => (
-            <button
-              key={kind}
-              className={kind === activeKind ? 'active' : ''}
-              onClick={() => setActiveKind(kind)}
-            >
-              {kindLabels[kind].title} ({assets[kind].length})
-            </button>
-          ))}
-        </div>
+      <header className="flex items-center gap-8 border-b border-edge px-8 py-6">
+        <SegmentedControl
+          options={assetKinds.map((kind) => ({
+            value: kind,
+            label: `${kindLabels[kind].title} (${assets[kind].length})`,
+          }))}
+          value={activeKind}
+          onChange={setActiveKind}
+        />
         <input
-          className="drawer-search"
+          className="w-180"
           placeholder="Search"
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
         />
-        <ImportButton
-          kind={activeKind}
+        <FileButton
+          multiple
+          accept={acceptedUploadTypes(activeKind)}
           disabled={busyMessage !== null}
           onFiles={importFiles}
-        />
-        <span className="toolbar-spacer" />
-        {busyMessage && <span className="muted">{busyMessage}</span>}
-        {error && <span className="error-text drawer-error">{error}</span>}
+        >
+          Import…
+        </FileButton>
+        <span className="flex-1" />
+        {busyMessage && <span className="text-muted">{busyMessage}</span>}
+        {error && (
+          <span className="max-w-[40%] truncate text-danger">{error}</span>
+        )}
         {onClose && (
-          <button
-            className="icon-button"
-            title="Close (Ctrl+Space)"
-            onClick={onClose}
-          >
+          <IconButton title="Close (Ctrl+Space)" onClick={onClose}>
             ×
-          </button>
+          </IconButton>
         )}
       </header>
-      <ul className="asset-grid">
+      <TileGrid empty={visibleAssets.length ? null : emptyText}>
         {visibleAssets.map((asset) => (
-          <li
+          <Tile
             key={asset.file}
-            className="asset-tile"
+            icon={kindLabels[activeKind].icon}
+            iconClassName={kindLabels[activeKind].iconClass}
+            name={asset.file}
+            caption={`${formatSize(asset.sizeBytes)} · ${usageCountText(asset)}`}
             draggable
             title={`${asset.file}\n${usageText(asset)}\nDrag onto a matching field`}
             onDragStart={(event) => {
@@ -165,77 +186,34 @@ export function ContentDrawer({
               onAssetDragChange?.(activeKind)
             }}
             onDragEnd={() => onAssetDragChange?.(null)}
-          >
-            <span className={`asset-icon asset-icon-${activeKind}`}>
-              {kindLabels[activeKind].icon}
-            </span>
-            <span className="asset-name">{asset.file}</span>
-            <span className="asset-meta muted">
-              {formatSize(asset.sizeBytes)} · {asset.usedByCardIds.length}{' '}
-              {asset.usedByCardIds.length === 1 ? 'card' : 'cards'}
-            </span>
-            <span className="asset-actions">
-              {activeKind === 'song' && (
-                <button
-                  className="icon-button"
-                  title="Preview"
-                  onClick={() => preview.toggle(asset.file)}
+            actions={
+              <>
+                {activeKind === 'song' && (
+                  <IconButton
+                    title="Preview"
+                    onClick={() => preview.toggle(asset.file)}
+                  >
+                    {preview.playingFile === asset.file ? '■' : '▶'}
+                  </IconButton>
+                )}
+                <IconButton
+                  className="text-danger"
+                  title={
+                    asset.usedByCardIds.length
+                      ? `${usageText(asset)}. Unassign it first.`
+                      : 'Delete'
+                  }
+                  disabled={asset.usedByCardIds.length > 0}
+                  onClick={() => removeAsset(activeKind, asset)}
                 >
-                  {preview.playingFile === asset.file ? '■' : '▶'}
-                </button>
-              )}
-              <button
-                className="icon-button danger"
-                title={
-                  asset.usedByCardIds.length
-                    ? `${usageText(asset)}. Unassign it first.`
-                    : 'Delete'
-                }
-                disabled={asset.usedByCardIds.length > 0}
-                onClick={() => removeAsset(activeKind, asset)}
-              >
-                🗑
-              </button>
-            </span>
-          </li>
+                  🗑
+                </IconButton>
+              </>
+            }
+          />
         ))}
-        {!visibleAssets.length && (
-          <li className="muted asset-empty">
-            {filter
-              ? 'No match.'
-              : `No ${kindLabels[activeKind].title.toLowerCase()} yet. Import or drop files here.`}
-          </li>
-        )}
-      </ul>
+      </TileGrid>
     </section>
-  )
-}
-
-function ImportButton({
-  kind,
-  disabled,
-  onFiles,
-}: {
-  kind: AssetKind
-  disabled: boolean
-  onFiles: (files: File[]) => void
-}) {
-  return (
-    <label className={`button ${disabled ? 'disabled' : ''}`}>
-      Import…
-      <input
-        type="file"
-        hidden
-        multiple
-        disabled={disabled}
-        accept={acceptedUploadTypes(kind)}
-        onChange={(event) => {
-          const files = [...(event.target.files ?? [])]
-          event.target.value = ''
-          onFiles(files)
-        }}
-      />
-    </label>
   )
 }
 

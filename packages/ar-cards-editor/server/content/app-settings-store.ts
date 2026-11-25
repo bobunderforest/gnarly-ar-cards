@@ -1,12 +1,12 @@
 import { readFile, writeFile } from 'node:fs/promises'
-import { contentLayout } from '../../../config/content-layout.ts'
 import {
+  contentLayout,
   defaultAppSettings,
   parseAppSettings,
   type AppSettings,
-} from '../../../shared/settings/app-settings.ts'
+} from '@gnarlycode/ar-cards'
 import { badRequest } from '../http/http-error.ts'
-import { absolutePath } from '../paths.ts'
+import { absolutePath } from '../../project/paths.ts'
 
 const settingsPath = absolutePath(contentLayout.appSettingsFile)
 

@@ -9,13 +9,11 @@ import {
 import {
   markerDataPath,
   markerDir,
-} from '../../../shared/card/content-paths.ts'
-import {
   uprightResourceKeys,
   type MarkerTargetData,
-} from '../../../shared/card/marker.ts'
+} from '@gnarlycode/ar-cards'
 import { badRequest } from '../http/http-error.ts'
-import { absolutePath } from '../paths.ts'
+import { absolutePath } from '../../project/paths.ts'
 
 const uprightImage = async (upload: Buffer) => {
   try {

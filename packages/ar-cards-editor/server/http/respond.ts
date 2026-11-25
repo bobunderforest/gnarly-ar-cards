@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import type { ApiError } from '../../../shared/api/contract.ts'
+import type { ApiError } from '../../api/contract.ts'
 import { HttpError, badRequest } from './http-error.ts'
 
 export const sendJson = (

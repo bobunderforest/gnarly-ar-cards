@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { editorApi } from '../api-client'
-import { catalogueHref } from '../routes'
+import { editorApi } from '../app/api-client'
+import { catalogueHref } from '../app/routes'
+import { Button, ErrorBanner } from '@gnarlycode/editor-ui'
 import {
   createEditorStore,
   EditorStoreContext,
@@ -8,18 +9,10 @@ import {
   useEditorState,
   useEditorStore,
   type EditorStore,
-} from './editor-store'
-import { HierarchyPanel } from './hierarchy-panel'
-import { InspectorPanel } from './inspector-panel'
+} from './state/editor-store'
+import { EditorDock } from './editor-dock'
 import { Toolbar } from './toolbar'
-import { Viewport } from './viewport'
-import { useEditorShortcuts } from './editor-shortcuts'
-import { ContentDrawer } from '../content-drawer/content-drawer'
-import {
-  PanelSplitter,
-  usePanelSizes,
-  type ResizablePanel,
-} from './panel-layout'
+import { useEditorShortcuts } from './state/editor-shortcuts'
 
 export function CardEditorPage({ cardId }: { cardId: string }) {
   const [store, setStore] = useState<EditorStore | null>(null)
@@ -33,12 +26,13 @@ export function CardEditorPage({ cardId }: { cardId: string }) {
 
   if (error)
     return (
-      <div className="catalogue">
-        <p className="error-banner">{error}</p>
+      <div className="mx-auto max-w-[1100px] px-16 py-24">
+        <ErrorBanner>{error}</ErrorBanner>
         <a href={catalogueHref}>← Back to cards</a>
       </div>
     )
-  if (!store) return <p className="muted centered">Loading {cardId}…</p>
+  if (!store)
+    return <p className="mt-[30vh] text-center text-muted">Loading {cardId}…</p>
 
   return (
     <EditorStoreContext.Provider value={store}>
@@ -50,33 +44,10 @@ export function CardEditorPage({ cardId }: { cardId: string }) {
 function CardEditorLayout({ store }: { store: EditorStore }) {
   useEditorShortcuts()
   useWarnBeforeLeavingUnsaved(store)
-  const drawerOpen = useEditorState((state) => state.contentDrawerOpen)
-  const { sizes, resize, persist, layoutStyle } = usePanelSizes()
-  const splitter = (panel: ResizablePanel) => (
-    <PanelSplitter
-      panel={panel}
-      size={sizes[panel]}
-      onResize={resize}
-      onResizeEnd={persist}
-    />
-  )
   return (
-    <div
-      className={`card-editor ${drawerOpen ? 'with-drawer' : ''}`}
-      style={layoutStyle}
-    >
+    <div className="grid h-screen grid-rows-[auto_minmax(0,1fr)_auto]">
       <Toolbar />
-      <HierarchyPanel />
-      <Viewport />
-      <InspectorPanel />
-      {splitter('hierarchy')}
-      {splitter('inspector')}
-      {drawerOpen && (
-        <>
-          <EditorContentDrawer store={store} />
-          {splitter('drawer')}
-        </>
-      )}
+      <EditorDock />
       <StatusBar />
     </div>
   )
@@ -86,27 +57,20 @@ function StatusBar() {
   const store = useEditorStore()
   const drawerOpen = useEditorState((state) => state.contentDrawerOpen)
   return (
-    <footer className="status-bar">
-      <button
-        className={`status-button ${drawerOpen ? 'active-toggle' : ''}`}
+    <footer
+      className="
+        flex items-center gap-8 border-t border-edge bg-panel px-6 py-2
+      "
+    >
+      <Button
+        active={drawerOpen}
+        className="bg-transparent px-10 py-2 text-label"
         title="Content drawer (Ctrl+Space)"
         onClick={store.toggleContentDrawer}
       >
         ▤ Content Drawer
-      </button>
+      </Button>
     </footer>
-  )
-}
-
-function EditorContentDrawer({ store }: { store: EditorStore }) {
-  const assets = useEditorState((state) => state.assets)
-  return (
-    <ContentDrawer
-      assets={assets}
-      onAssetsChange={store.setAssets}
-      onAssetDragChange={store.setDraggedAssetKind}
-      onClose={store.toggleContentDrawer}
-    />
   )
 }
 

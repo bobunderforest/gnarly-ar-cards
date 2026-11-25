@@ -10,10 +10,7 @@ import {
 } from '@gltf-transform/functions'
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'
 import sharp from 'sharp'
-import { assetPipelineConfig } from '../config/asset-pipeline.ts'
-
-const { maxTextureSize, textureFormat, meshoptLevel } =
-  assetPipelineConfig.model
+import type { AssetPipelineSettings } from '../config/asset-pipeline.ts'
 
 let modelIo: Promise<NodeIO> | null = null
 
@@ -25,7 +22,15 @@ const createModelIo = async () => {
   })
 }
 
-export const optimizeModel = async (inputPath: string, outputPath: string) => {
+export const optimizeModel = async (
+  inputPath: string,
+  outputPath: string,
+  {
+    maxTextureSize,
+    textureFormat,
+    meshoptLevel,
+  }: AssetPipelineSettings['model'],
+) => {
   modelIo ??= createModelIo()
   const io = await modelIo
   const document = await io.read(inputPath)

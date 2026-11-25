@@ -1,4 +1,4 @@
-import { contentLayout, type AssetKind } from '../../config/content-layout.ts'
+import { contentLayout, type AssetKind } from '../config/content-layout.ts'
 
 export const cardDir = (cardId: string) => `${contentLayout.cardsDir}/${cardId}`
 

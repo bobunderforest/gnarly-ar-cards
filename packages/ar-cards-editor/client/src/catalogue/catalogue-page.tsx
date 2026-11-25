@@ -2,13 +2,14 @@ import { useEffect, useState, type FormEvent } from 'react'
 import {
   isValidCardId,
   suggestNextCardId,
-} from '../../../../shared/card/document'
-import type { CardSummary } from '../../../../shared/card/schema'
-import type { AssetLibrary } from '../../../../shared/api/contract'
+  type CardSummary,
+} from '@gnarlycode/ar-cards'
+import type { AssetLibrary } from '../../../api/contract'
 import { ContentDrawer } from '../content-drawer/content-drawer'
 import { SettingsButton } from '../settings/settings-button'
-import { editorApi } from '../api-client'
-import { cardEditorHref, navigateTo } from '../routes'
+import { editorApi } from '../app/api-client'
+import { cardEditorHref, navigateTo } from '../app/routes'
+import { Button, ErrorBanner } from '@gnarlycode/editor-ui'
 
 export function CataloguePage() {
   const [cards, setCards] = useState<CardSummary[] | null>(null)
@@ -41,28 +42,34 @@ export function CataloguePage() {
   }
 
   return (
-    <div className="catalogue">
-      <header className="catalogue-header">
+    <div className="mx-auto max-w-[1100px] px-16 py-24">
+      <header className="flex flex-wrap items-center justify-between gap-16">
         <h1>Cards</h1>
         {cards && (
           <NewCardForm
+            key={suggestNextCardId(cards.map((card) => card.id))}
             suggestedId={suggestNextCardId(cards.map((card) => card.id))}
             onError={setError}
           />
         )}
         <SettingsButton />
       </header>
-      {error && <p className="error-banner">{error}</p>}
-      {!cards && !error && <p className="muted">Loading…</p>}
-      {cards?.length === 0 && <p className="muted">No cards yet.</p>}
-      <ul className="card-grid">
+      {error && <ErrorBanner>{error}</ErrorBanner>}
+      {!cards && !error && <p className="text-muted">Loading…</p>}
+      {cards?.length === 0 && <p className="text-muted">No cards yet.</p>}
+      <ul
+        className="
+          grid list-none grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-16
+          p-0
+        "
+      >
         {cards?.map((card) => (
           <CardTile key={card.id} card={card} onRemove={removeCard} />
         ))}
       </ul>
       {assets && (
         <>
-          <h2 className="section-title">Assets</h2>
+          <h2 className="mt-32 text-heading">Assets</h2>
           <ContentDrawer assets={assets} onAssetsChange={setAssets} />
         </>
       )}
@@ -78,25 +85,34 @@ function CardTile({
   onRemove: (card: CardSummary) => void
 }) {
   return (
-    <li className="card-tile">
-      <a className="card-tile-preview" href={cardEditorHref(card.id)}>
+    <li className="flex flex-col gap-8 rounded-lg border border-edge bg-panel p-8">
+      <a
+        className="
+          grid aspect-3/4 place-items-center overflow-hidden rounded-md bg-bg
+        "
+        href={cardEditorHref(card.id)}
+      >
         {card.marker ? (
-          <img src={card.marker.thumbnailUrl} alt={card.title} />
+          <img
+            className="size-full object-contain"
+            src={card.marker.thumbnailUrl}
+            alt={card.title}
+          />
         ) : (
-          <span className="muted">No marker</span>
+          <span className="text-muted">No marker</span>
         )}
       </a>
-      <div className="card-tile-info">
+      <div className="flex flex-col">
         <a href={cardEditorHref(card.id)}>
           <strong>{card.title}</strong>
         </a>
-        <span className="muted">
+        <span className="text-muted">
           {card.id} · {card.objectCount} objects
         </span>
       </div>
-      <button className="danger" onClick={() => onRemove(card)}>
+      <Button variant="danger" onClick={() => onRemove(card)}>
         Delete
-      </button>
+      </Button>
     </li>
   )
 }
@@ -112,8 +128,6 @@ function NewCardForm({
   const [title, setTitle] = useState('')
   const [creating, setCreating] = useState(false)
 
-  useEffect(() => setId(suggestedId), [suggestedId])
-
   const create = async (event: FormEvent) => {
     event.preventDefault()
     setCreating(true)
@@ -127,16 +141,18 @@ function NewCardForm({
   }
 
   return (
-    <form className="new-card-form" onSubmit={create}>
+    <form className="flex gap-8" onSubmit={create}>
       <input
         value={id}
         onChange={(event) => setId(event.target.value.toLowerCase())}
+        className="w-160"
         placeholder="card-4"
         aria-label="Card id"
       />
       <input
         value={title}
         onChange={(event) => setTitle(event.target.value)}
+        className="w-160"
         placeholder="Title (optional)"
         aria-label="Card title"
       />

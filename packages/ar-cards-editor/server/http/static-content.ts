@@ -2,8 +2,8 @@ import { createReadStream } from 'node:fs'
 import { stat } from 'node:fs/promises'
 import { extname, normalize } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { contentLayout } from '../../../config/content-layout.ts'
-import { absolutePath, isInsideDir } from '../paths.ts'
+import { contentLayout } from '@gnarlycode/ar-cards'
+import { absolutePath, isInsideDir } from '../../project/paths.ts'
 
 const contentTypes: Record<string, string> = {
   '.json': 'application/json; charset=utf-8',
