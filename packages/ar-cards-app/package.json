@@ -1,0 +1,64 @@
+{
+  "name": "@gnarlycode/ar-cards-app",
+  "version": "0.1.0",
+  "description": "AR app for @gnarlycode/ar-cards projects: 8th Wall tracking, card rendering, songs and a Vite plugin that ships the engine.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bobunderforest/ar-cards.git",
+    "directory": "packages/ar-cards-app"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./vite": {
+      "source": "./src/vite/index.ts",
+      "types": "./dist/vite/index.d.ts",
+      "default": "./dist/vite/index.js"
+    },
+    "./content-module": {
+      "types": "./src/content-module.d.ts"
+    },
+    "./styles.css": "./src/styles.css"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@8thwall/engine": "0.1.0",
+    "@8thwall/engine-binary": "1.0.0",
+    "@8thwall/xrextras": "1.0.0",
+    "@gnarlycode/ar-cards": "workspace:*"
+  },
+  "peerDependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@types/node": "^22.20.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "vite": "^8.3.7"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

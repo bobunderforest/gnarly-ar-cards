@@ -1,10 +1,9 @@
 declare module 'virtual:ar-cards/content' {
-  type AssetKind = import('../config/content-layout.ts').AssetKind
-  type UrlsByPath = Record<string, string>
+  type StoredContent = import('../card/stored-content.ts').StoredContent
 
-  export const cardDocumentsByPath: Record<string, unknown>
-  export const markerTargetsByPath: Record<string, unknown>
-  export const luminanceUrlsByPath: UrlsByPath
-  export const assetUrlsByPath: Record<AssetKind, UrlsByPath>
-  export const storedAppSettings: unknown
+  export const cardDocumentsByPath: StoredContent['cardDocumentsByPath']
+  export const markerTargetsByPath: StoredContent['markerTargetsByPath']
+  export const luminanceUrlsByPath: StoredContent['luminanceUrlsByPath']
+  export const assetUrlsByPath: StoredContent['assetUrlsByPath']
+  export const storedAppSettings: StoredContent['storedAppSettings']
 }

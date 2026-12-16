@@ -1,10 +1,11 @@
 # AR Cards
 
-Card format, scene renderer and editor for image-tracked AR card projects.
+AR app, card format, scene renderer and editor for image-tracked AR card projects.
 
 | Package                       | What it is                                                                                                                          | Used by a project as |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
 | `@gnarlycode/ar-cards`        | Card schema, components, document helpers, content layout; `/scene` card scene renderer (React Three Fiber); `/vite` content plugin | dependency           |
+| `@gnarlycode/ar-cards-app`    | The AR app: 8th Wall tracking, card rendering, songs, dev panel; `/vite` plugin for content and engine files                        | dependency           |
 | `@gnarlycode/ar-cards-editor` | Card editor (Node server + React client), asset pipeline, `ar-cards-editor` CLI                                                     | devDependency        |
 | `@gnarlycode/editor-ui`       | Generic editor widgets, used by the editor                                                                                          | (internal)           |
 
@@ -22,8 +23,8 @@ pnpm lint
 1. Install the packages, and allow sharp's install script (the editor's image processing). In `pnpm-workspace.yaml`: `allowBuilds: { sharp: true }`.
 
    ```bash
-   pnpm add @gnarlycode/ar-cards
-   pnpm add -D @gnarlycode/ar-cards-editor
+   pnpm add @gnarlycode/ar-cards-app react react-dom three @react-three/fiber @react-three/drei
+   pnpm add -D @gnarlycode/ar-cards-editor vite @vitejs/plugin-react
    ```
 
 2. Add `ar-cards.config.ts` at the project root:
@@ -34,15 +35,46 @@ pnpm lint
    export default defineConfig({})
    ```
 
-3. Register the content plugin in `vite.config.ts` (`arCardsContent()` from `@gnarlycode/ar-cards/vite`) and add `@gnarlycode/ar-cards/content-module` to tsconfig `types`. Read cards, markers and assets from `virtual:ar-cards/content`.
-4. Render cards with `CardScene` from `@gnarlycode/ar-cards/scene`, wrapped in `CardFoundProvider` fed by the project's tracking.
-5. Run `ar-cards-editor` (or `ar-cards-editor optimize [model|song]`) from the project root, or pass `--project <dir>`.
+3. Register the app plugin in `vite.config.ts`. It provides the project's content, serves the 8th Wall engine files in dev, adds them to the build and puts their script tags in the page:
 
-To work on these packages and a project together, link the project to a checkout (`link:../ar-cards/packages/ar-cards`, same for the editor) and give Vite `resolve.dedupe` for react, react-dom, three, @react-three/fiber and @react-three/drei: linked packages resolve dependencies from this repo, and two copies break hooks and `instanceof`. While linked, a project can read package source instead of `dist/` by adding the `source` condition: tsconfig `customConditions`, Vite `resolve.conditions`, and `node --conditions=source` for the CLI.
+   ```ts
+   import { defineConfig } from 'vite'
+   import react from '@vitejs/plugin-react'
+   import { arCardsApp } from '@gnarlycode/ar-cards-app/vite'
+
+   export default defineConfig({ plugins: [react(), arCardsApp()] })
+   ```
+
+   Serve the project from the domain root: engine URLs are absolute. Phones need HTTPS for camera access.
+
+4. Add `vite/client` and `@gnarlycode/ar-cards-app/content-module` to tsconfig `types`.
+5. Put the camera canvas and app root in `index.html`, before the module script:
+
+   ```html
+   <canvas id="camerafeed"></canvas>
+   <div id="app"></div>
+   <script type="module" src="/src/main.tsx"></script>
+   ```
+
+6. Start the app in `src/main.tsx`:
+
+   ```ts
+   import { mountArCards } from '@gnarlycode/ar-cards-app'
+   import * as content from 'virtual:ar-cards/content'
+   import '@gnarlycode/ar-cards-app/styles.css'
+
+   mountArCards({ content })
+   ```
+
+7. Run `ar-cards-editor` (or `ar-cards-editor optimize [model|song]`) from the project root, or pass `--project <dir>`.
+
+For a different app shell, skip `ar-cards-app` and use `@gnarlycode/ar-cards` directly: `arCardsContent()` from `/vite`, and `CardScene` from `/scene` wrapped in `CardFoundProvider` fed by your own tracking.
+
+To work on these packages and a project together, link the project to a checkout (`link:../ar-cards/packages/ar-cards-app`, same for the editor) and give Vite `resolve.dedupe` for react, react-dom, three, @react-three/fiber and @react-three/drei: linked packages resolve dependencies from this repo, and two copies break hooks and `instanceof`. While linked, a project can read package source instead of `dist/` by adding the `source` condition: tsconfig `customConditions`, Vite `resolve.conditions`, and `node --conditions=source` for the CLI.
 
 ## Releasing
 
-All three packages share one version (Changesets `fixed` group) and publish publicly to npm under `@gnarlycode`.
+All packages share one version (Changesets `fixed` group) and publish publicly to npm under `@gnarlycode`.
 
 ```bash
 pnpm changeset          # describe a change and its bump
@@ -57,6 +89,7 @@ First release needs an npm organization named `gnarlycode`, `npm login` as a mem
 ```
 packages/
   ar-cards/           card format, /scene renderer, /vite content plugin
+  ar-cards-app/       AR app: 8th Wall bridge, tracking, songs, dev panel, /vite plugin
   ar-cards-editor/
     server/           Node backend: card files, marker processing, asset library, API
     client/           editor UI: catalogue, scene editor, content drawer
@@ -67,3 +100,7 @@ packages/
     cli/              ar-cards-editor command
   editor-ui/          generic editor widgets and property clipboard
 ```
+
+## 8th Wall license
+
+`ar-cards-app` depends on the MIT-licensed 8th Wall engine and on its SLAM module, which comes from the 8th Wall Distributed Engine Binary under a limited-use license that requires attribution; see its [permitted use FAQ](https://8thwall.org/docs/migration/faq#distributed-engine-binary-license-and-permitted-use). The Vite plugin ships the license files with every build.

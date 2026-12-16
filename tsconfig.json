@@ -18,9 +18,11 @@
   },
   "include": [
     "packages/ar-cards/src",
+    "packages/ar-cards-app/src",
     "packages/ar-cards-editor/client/src",
     "packages/ar-cards-editor/api",
     "packages/ar-cards-editor/config",
     "packages/editor-ui"
-  ]
+  ],
+  "exclude": ["**/node_modules", "**/dist", "packages/ar-cards-app/src/vite"]
 }

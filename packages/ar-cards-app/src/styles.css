@@ -1,0 +1,80 @@
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  touch-action: none;
+}
+
+#camerafeed {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.r3f-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.tracking-readout {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 8px;
+  z-index: 2;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font:
+    12px/1.4 ui-monospace,
+    monospace;
+  pointer-events: none;
+}
+
+.tracking-readout-now {
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.tracking-readout-now.multiple {
+  color: #ff6b6b;
+}
+
+.dev-panel {
+  position: fixed;
+  right: 8px;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.dev-toggle {
+  padding: 8px 12px;
+  border: 1px solid rgb(255 255 255 / 0.4);
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.6);
+  color: #fff;
+  font:
+    13px/1.2 ui-monospace,
+    monospace;
+}
+
+.dev-toggle.on {
+  border-color: #7ee787;
+  color: #7ee787;
+}

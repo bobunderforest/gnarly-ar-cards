@@ -66,6 +66,55 @@ importers:
         specifier: ^0.187.0
         version: 0.187.0
 
+  packages/ar-cards-app:
+    dependencies:
+      '@8thwall/engine':
+        specifier: 0.1.0
+        version: 0.1.0
+      '@8thwall/engine-binary':
+        specifier: 1.0.0
+        version: 1.0.0
+      '@8thwall/xrextras':
+        specifier: 1.0.0
+        version: 1.0.0
+      '@gnarlycode/ar-cards':
+        specifier: workspace:*
+        version: link:../ar-cards
+    devDependencies:
+      '@react-three/drei':
+        specifier: ^10.7.9
+        version: 10.7.9(@react-three/fiber@9.8.2(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0))(@types/react@19.3.1)(@types/three@0.187.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      '@react-three/fiber':
+        specifier: ^9.8.2
+        version: 9.8.2(@types/react@19.3.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      '@types/node':
+        specifier: ^22.20.5
+        version: 22.20.5
+      '@types/react':
+        specifier: ^19.3.0
+        version: 19.3.1
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.1)
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+      '@typescript/native':
+        specifier: npm:typescript@^7.0.2
+        version: typescript@7.0.2
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+      vite:
+        specifier: ^8.3.7
+        version: 8.3.8(@types/node@22.20.5)(jiti@2.7.0)(yaml@2.9.1)
+
   packages/ar-cards-editor:
     dependencies:
       '@8thwall/image-target-cli':
@@ -175,9 +224,18 @@ importers:
 
 packages:
 
+  '@8thwall/engine-binary@1.0.0':
+    resolution: {integrity: sha512-qH0WH7+HHQFtwzKL+TDEg8RT+RadC2eR3c2v+GcJW3Z+7ZedJYadHmA0lZcOXwntBbcQZkeKkj1HYuUKcZanrA==}
+
+  '@8thwall/engine@0.1.0':
+    resolution: {integrity: sha512-Ww+evUePP6PlrPx37fVilcRc0rt9vyAHcuh5rTZemLGdRmVWH2HrZOY6EaF9swvbE5JYouy3u9VIsHicA8uwWQ==}
+
   '@8thwall/image-target-cli@1.0.0':
     resolution: {integrity: sha512-ugAUhyiPUH9ppJom9y/ehlUVcIVA08e4i+MhJvSKcMjhZEUxw9putfcjRU/fUb4bgIr9jrC6AJYfnh1ATj+AQA==}
     hasBin: true
+
+  '@8thwall/xrextras@1.0.0':
+    resolution: {integrity: sha512-9lOLzQK6liELjMr9ltF81o1SkXJpkXx16ZFURtjZOwZXTTH5jIwBRNnbeKIbC6TqjCL/KOZyFEzOMyQQIAkDow==}
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -2273,9 +2331,15 @@ packages:
 
 snapshots:
 
+  '@8thwall/engine-binary@1.0.0': {}
+
+  '@8thwall/engine@0.1.0': {}
+
   '@8thwall/image-target-cli@1.0.0':
     dependencies:
       sharp: 0.34.5
+
+  '@8thwall/xrextras@1.0.0': {}
 
   '@babel/code-frame@7.29.7':
     dependencies:

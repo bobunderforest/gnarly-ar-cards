@@ -6,7 +6,7 @@ Keep out: what specific component does, constant/prop names, per-file behaviour,
 Keep in: which library owns which job, pattern for adding thing of given kind, where it lives, non-obvious rules whose violation breaks silently.
 Rule needs example: name one file as reference, never describe it.
 
-AR projects using these packages keep their own AGENTS.md (engine, app shell, content, audio). Rules here are about packages only.
+AR projects using these packages keep their own AGENTS.md (content, deploy, project config). Rules here are about packages only.
 
 ## Working style
 
@@ -21,18 +21,18 @@ AR projects using these packages keep their own AGENTS.md (engine, app shell, co
 
 ## Packages
 
-- **`@gnarlycode/ar-cards`** owns card format (main entry: pure TS, loadable by Node), card scene renderer (`/scene` entry: R3F) and content Vite plugin (`/vite`). **`@gnarlycode/ar-cards-editor`** owns editor app, API contract, asset pipeline, CLI. **`@gnarlycode/editor-ui`** owns generic editor widgets, knows nothing of cards. AR engine, tracking, app shell, audio and content belong to the project, never here.
-- Packages never import project code; cross-package imports by package name only, never a relative path out of a package folder. Engine state reaches scene through contexts the project provides (card found: `packages/ar-cards/src/scene/card-found.tsx`). Editor Node code imports only the main entry: Node can't load `/scene` (TSX).
-- Packages build with `tsc -p tsconfig.build.json` to `dist/` (gitignored, never edit), run by `prepare` on install; `pnpm build` rebuilds. Every relative import in packages carries `.ts`/`.tsx`: emit rewrites it to `.js`, an extensionless one breaks Node ESM in `dist/`. Exports carry a `source` condition (TS `customConditions`, Vite `resolve.conditions`, Node `--conditions=source`): linked consumers read `src/` without rebuilding; plain Node and installed consumers get `dist/`. Exception: Vite config loader always takes `dist/`, so a change to the Vite plugin needs `pnpm build`.
-- Published publicly to npm under `@gnarlycode`, all three in one Changesets `fixed` group: one version, never hand-edit versions. Inter-package deps stay `workspace:*`; publish turns them into exact versions. Tarball = `files` in each package (`dist` + whatever a consumer reads at runtime: `src` for `source` condition and CSS, editor `client/`); a new runtime-read folder goes there too. Editor client dev server adds `source` condition only when editor is not under `node_modules` (linked checkout).
-- `ar-cards` lists react, three, R3F, drei as peers at project's versions: a mismatch installs a second three and breaks `instanceof`.
+- **`@gnarlycode/ar-cards`** owns card format (main entry: pure TS, loadable by Node), card scene renderer (`/scene` entry: R3F) and content Vite plugin (`/vite`). **`@gnarlycode/ar-cards-app`** owns AR runtime: engine, tracking, app shell, audio, dev panel, app Vite plugin. **`@gnarlycode/ar-cards-editor`** owns editor app, API contract, asset pipeline, CLI. **`@gnarlycode/editor-ui`** owns generic editor widgets, knows nothing of cards. Content belongs to the project, never here. Nothing engine-related in `ar-cards`: editor depends on it and must not pull the engine or its license.
+- Packages never import project code; cross-package imports by package name only, never a relative path out of a package folder. Engine state reaches card scene through contexts the AR app provides (card found: `packages/ar-cards/src/scene/card-found.tsx`). Editor Node code imports only the main entry: Node can't load `/scene` (TSX).
+- Packages build with `tsc -p tsconfig.build.json` to `dist/` (gitignored, never edit), run by `prepare` on install; `pnpm build` rebuilds. Every relative import in packages carries `.ts`/`.tsx`: emit rewrites it to `.js`, an extensionless one breaks Node ESM in `dist/`. Exports carry a `source` condition (TS `customConditions`, Vite `resolve.conditions`, Node `--conditions=source`): linked consumers read `src/` without rebuilding; plain Node and installed consumers get `dist/`. Exception: Vite config loader always takes `dist/`, so a change to a Vite plugin needs `pnpm build`.
+- Published publicly to npm under `@gnarlycode`, all in one Changesets `fixed` group: one version, never hand-edit versions. Inter-package deps stay `workspace:*`; publish turns them into exact versions. Tarball = `files` in each package (`dist` + whatever a consumer reads at runtime: `src` for `source` condition and CSS, editor `client/`); a new runtime-read folder goes there too. Editor client dev server adds `source` condition only when editor is not under `node_modules` (linked checkout).
+- `ar-cards` and `ar-cards-app` list react, three, R3F, drei as peers at project's versions: a mismatch installs a second three and breaks `instanceof`.
 - Package code uses `import type` for types and no enums, namespaces or parameter properties: Node runs linked source by type stripping.
 - Project = folder with `ar-cards.config.ts` (`defineConfig` from `@gnarlycode/ar-cards-editor/config`), found upward from cwd or given by `--project <dir>`. Editor Node code reads project root + config only through `packages/ar-cards-editor/project/`; own files resolve from its package folder. Project config holds editor-side settings only (port, asset pipeline), each optional over package defaults. Content layout and card defaults are card format, not project config: migrations read them in AR app too, so per-project values would migrate same document differently.
 
 ## Scene
 
 - **React Three Fiber** owns 3D scene. drei for loaders/helpers.
-- AR frame drawn by scoped-lighting renderer (`packages/ar-cards/src/scene/scoped-lighting.tsx`, priority `useFrame` inside the project's render tick): one render pass for shared layer 0, then one per card on its own layer, sharing depth. three.js applies only lights on camera's layers, so a card's lights (and shadows) affect only that card. Anything meant to light every card (ambient) must enable all layers. Max 31 scoped cards; beyond that cards share layer 31. Editor renders normally (one card).
+- AR frame drawn by scoped-lighting renderer (`packages/ar-cards/src/scene/scoped-lighting.tsx`, priority `useFrame` inside the AR app's render tick): one render pass for shared layer 0, then one per card on its own layer, sharing depth. three.js applies only lights on camera's layers, so a card's lights (and shadows) affect only that card. Anything meant to light every card (ambient) must enable all layers. Max 31 scoped cards; beyond that cards share layer 31. Editor renders normally (one card).
 - Card space: image in local XY plane, +Z out of card, long edge about 1 unit (height for portrait, width for landscape). Size and place content in card units.
 - Card document objects live in Y-up scene space (card on XZ plane, top edge toward -Z), rotated onto card space once by shared card scene renderer. Never add per-object stand-up rotations; editor and AR must stay in same space.
 - Environment lighting procedural (drei `Environment` + `Lightformer`s), no HDRI file: ambient + reflections only, `packages/ar-cards/src/scene/lighting.tsx`, all values from environment settings (`packages/ar-cards/src/settings/environment.ts`, stored in project `content/app-settings.json`, edited in card inspector, shared by all cards). No lighting constants in code. Env map renders once, so it remounts when settings change. Direct light comes from light objects in card documents; new cards get a Sun object from `packages/ar-cards/src/config/card-defaults.ts`.
@@ -41,16 +41,51 @@ AR projects using these packages keep their own AGENTS.md (engine, app shell, co
 
 ## Card data
 
-- One folder per card: document JSON + generated marker files. Layout in `packages/ar-cards/src/config/content-layout.ts`; build paths only via `packages/ar-cards/src/card/content-paths.ts`. AR apps read `content/` only through virtual module `virtual:ar-cards/content` from Vite plugin (`packages/ar-cards/src/vite/`), which builds root-absolute globs from layout (virtual modules reject relative globs). Module types: `content-module.d.ts` beside plugin, listed in project tsconfig `types`.
+- One folder per card: document JSON + generated marker files. Layout in `packages/ar-cards/src/config/content-layout.ts`; build paths only via `packages/ar-cards/src/card/content-paths.ts`. AR app reads `content/` only through virtual module `virtual:ar-cards/content` from Vite plugin (`packages/ar-cards/src/vite/`), which builds root-absolute globs from layout (virtual modules reject relative globs). Module types: `content-module.d.ts` beside plugin, listed in project tsconfig `types`.
 - Schema, component registry, document operations: `packages/ar-cards/src/card/`. Pure TS, no DOM/Node/React; imported by AR app, editor client, editor server.
 - Every object has transform; behaviour comes from components, max one per type. New component kind: add type to schema union, definition (defaults + inspector fields) to registry, render case to shared card scene renderer. Inspector builds itself from registry fields; no editor UI per component.
-- Editor-wide settings (app URL for QR codes) in project `content/app-settings.json`, schema + QR URL builder in `packages/ar-cards/src/settings/`. QR link = app URL + preload param (name exported for project's URL params).
+- Editor-wide settings (app URL for QR codes) in project `content/app-settings.json`, schema + QR URL builder in `packages/ar-cards/src/settings/`. QR link = app URL + preload param (name shared with AR app's URL params).
 - Lighting and shadows are document data, never code constants: light component (falloff, aim target), Shadow component (cast/receive on models; cast, resolution, softness, area, near/far, bias on lights), Shadow Catcher component (shadow-only horizontal plane in its object's XZ plane; height = object position). Every value in card units; renderer converts to world units each frame from card world scale (distance, near/far, area, and intensity × scale^falloff).
 - Directional light direction: toward its aim target (card center or any object, looked up through scene object registry in `packages/ar-cards/src/scene/`), else own rotation (local −Y). Default Sun aims at card center, so moving it moves shadows. Removing an object clears aims at it.
 - Unknown/changed fields: bump document version, migrate on read. Never silently reinterpret old documents.
 - Cards reference assets by optimized file name; asset fields declared with field kind `asset` in component registry, so usage tracking and drag-drop pick them up automatically. Re-import with same name = update everywhere. Server refuses deleting assets referenced by saved cards.
 - Card rename = folder, document id and marker file prefix + target JSON names; server does all in one call.
 - Marker source art min 480x640 after centered 3:4 crop (target generator rejects smaller). Landscape upload = rotated target (4:3 crop, stored sideways as portrait); engine still reports pose in upright image frame, so content needs no extra rotation. Editor shows upright copies written beside the sideways files. Uploaded original kept as `_original` in marker folder. Only target JSON + luminance image ship.
+
+## AR app
+
+- `@gnarlycode/ar-cards-app` is the whole runtime AR app: project passes `virtual:ar-cards/content` to its mount function and registers its Vite plugin (content + engine). Package never imports the virtual module itself: dependency pre-bundling cannot resolve it. Project `index.html` provides camera canvas and app root elements.
+- **8th Wall engine** owns camera, tracking, camera-feed drawing, camera pose + projection. Never hand-roll tracking or camera math.
+- **`packages/ar-cards-app/src/xr8/`** only place touching engine. Rest of app sees `<ImageTarget>` + its context.
+- World tracking (SLAM) on: open engine loads `slam` chunk from fixed engine path (`loadChunk` with absolute URL in `packages/ar-cards-app/src/xr8/types.ts`; engine rejects relative chunk URLs, so never via `data-preload-chunks`). World Y up, gravity aligned; starting camera height sets world scale. SLAM tracks camera, not card: hand-held card still relies on image tracking.
+- Engine not bundled. Vite plugin (`packages/ar-cards-app/src/vite/`) serves it in dev and emits it into the build at fixed URLs (`src/engine-urls.ts`, shared by plugin and runtime), and adds its script tags to the HTML. Never import engine into bundle, never modify its files. Unused engine features filtered in plugin file list.
+
+## Render loop
+
+- R3F renders from engine `onRender` (`frameloop="never"`), so 3D and camera feed share one tick. Never switch frameloop or add own rAF loop. `advance` takes seconds: R3F derives `useFrame` delta from it, ms gives delta ~16 and breaks smoothing/animation.
+- AR frame drawn by the scoped-lighting renderer inside `advance` (one pass per card layer, see Scene).
+- Bridge owns R3F camera (`manual`). Never set camera props/projection elsewhere.
+- No React `StrictMode`: double effect starts engine pipeline twice.
+
+## Image targets
+
+- Pose events go through name-keyed event bus into latest-pose ref; group snaps to it, except card refound during lost hold: glides from held pose to new pose (frame-rate independent exponential smoothing), snaps once settled. React state only for found/lost, never per-frame pose.
+- Appear: content scales in with `easeOutBack` overshoot; after lost hold it scales out with `easeInBack`, then hides (`isFound` false only then). Refound mid scale-out reverses from current scale. Easings: `packages/ar-cards-app/src/anim/easings.ts`.
+- Lost: content holds last world pose `LOST_HOLD_SECONDS` before hide (SLAM keeps world pose stable); found within hold cancels hide. `isFound` turns false only after hold. Debug readout shows raw engine events.
+- Target name = card id.
+
+## Runtime assets
+
+- Models load on demand: download starts on card's first detection, loading ring as Suspense fallback. Never preload all models at startup. Only exception: `?preload=<card number>` (from card QR code) preloads that one card's models. Which model/song a card uses: its card document, never code.
+- Songs: one at a time, decoded `AudioBuffer` + gain node. Never `<audio>` element: iOS allows its `play()` only inside tap, so later card finds stay silent. Same song on next card = no restart. Lost: 3 s grace before fade-out (tracking drops briefly); song counts tracked cards, stops only when none left, switches to other tracked card song if any. Audio context needs user gesture: player queues song, every tap retries unlock (context can re-suspend). `audioSession.type = playback` so iOS silent switch not mute.
+
+## Dev panel
+
+- Dev panel (`packages/ar-cards-app/src/dev/`, `import.meta.env.DEV` only, stripped from build): SLAM + Debug toggles, live store (`useDevSettings`) persisted in localStorage, no reload. SLAM toggle restarts engine pipeline (`disableWorldTracking` only applies before `run`); SLAM chunk always loaded, off = binary with world tracking disabled. Never add URL flags for dev switches; add toggle there. Debug draws plane over detected card (alignment check) + overlay listing tracked cards and found/lost log (red when several tracked: cross-match check).
+
+## Licensing
+
+Open-source engine is MIT. SLAM chunk comes from closed `@8thwall/engine-binary` (limited-use license): attribution mandatory, never hide "powered by" badge, never modify binary. Vite plugin ships the LICENSE files beside the engine. Check permitted use before commercial release.
 
 ## Editor
 
@@ -77,6 +112,8 @@ AR projects using these packages keep their own AGENTS.md (engine, app shell, co
 | App + environment settings schema                                      | `packages/ar-cards/src/settings/`          |
 | Reusable 3D pieces (card scene renderer, models, lighting, indicators) | `packages/ar-cards/src/scene/`             |
 | Content Vite plugin + virtual module types                             | `packages/ar-cards/src/vite/`              |
+| AR app: engine bridge, tracking, cards, audio, dev panel               | `packages/ar-cards-app/src/`               |
+| Engine files Vite plugin                                               | `packages/ar-cards-app/src/vite/`          |
 | Editor API contract (routes, payload types)                            | `packages/ar-cards-editor/api/`            |
 | Editor config (server, asset pipeline, project config API)             | `packages/ar-cards-editor/config/`         |
 | Project root + config loading                                          | `packages/ar-cards-editor/project/`        |

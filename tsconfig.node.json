@@ -14,6 +14,8 @@
     "packages/ar-cards-editor/config",
     "packages/ar-cards-editor/asset-pipeline",
     "packages/ar-cards-editor/cli",
-    "packages/ar-cards/src/index.ts"
-  ]
+    "packages/ar-cards/src/index.ts",
+    "packages/ar-cards-app/src/vite"
+  ],
+  "exclude": ["**/node_modules", "**/dist"]
 }
