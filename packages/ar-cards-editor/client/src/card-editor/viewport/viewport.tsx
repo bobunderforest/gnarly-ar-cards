@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useRef, useState } from 'react'
+import { Suspense, useCallback, useRef, useState, type ReactNode } from 'react'
 import { Canvas } from '@react-three/fiber'
 import {
   Edges,
@@ -19,9 +19,11 @@ import {
   defaultEnvironment,
 } from '@gnarlycode/ar-cards'
 import {
+  CardFoundProvider,
   CardObjects,
   type CardAssetUrls,
   Lighting,
+  SingleCardRenderer,
 } from '@gnarlycode/ar-cards/scene'
 import { assetUrl } from '../../app/api-client'
 import { useEditorState, useEditorStore } from '../state/editor-store'
@@ -34,6 +36,9 @@ const CAMERA_START: Vector3Tuple = [1.1, 1.3, 1.7]
 const FLAT_ON_GROUND: Vector3Tuple = [-Math.PI / 2, 0, 0]
 const CARD_LONG_EDGE = 1
 const BELOW_OBJECTS = -0.0005
+const BEFORE_ALL_OBJECTS = -2
+const AFTER_ALL_OBJECTS = 1
+const AFTER_CARD_RENDER = 2
 const TRANSFORM_DECIMALS = 4
 const ICON_RADIUS = 0.035
 const DIRECTIONAL_ARROW: Vector3Tuple[] = [
@@ -122,14 +127,16 @@ export function Viewport() {
         <Suspense fallback={<MarkerPlaceholder />}>
           <MarkerPlane marker={marker} />
         </Suspense>
-        <CardObjects
-          card={card}
-          assets={editorAssetUrls}
-          loadModelsIndependently
-          onObjectRef={trackMountedObject}
-          onObjectClick={store.select}
-          renderObjectExtras={(object) => <ObjectIcon object={object} />}
-        />
+        <CardFoundProvider isFound>
+          <CardObjects
+            card={card}
+            assets={editorAssetUrls}
+            loadModelsIndependently
+            onObjectRef={trackMountedObject}
+            onObjectClick={store.select}
+            renderObjectExtras={(object) => <ObjectIcon object={object} />}
+          />
+        </CardFoundProvider>
         {selectedObject3D && (
           <TransformGizmo
             object={selectedObject3D}
@@ -141,7 +148,12 @@ export function Viewport() {
         )}
         <ModelDropTarget />
         <OrbitControls makeDefault />
-        <GizmoHelper alignment="bottom-right" margin={[64, 64]}>
+        <SingleCardRenderer />
+        <GizmoHelper
+          alignment="bottom-right"
+          margin={[64, 64]}
+          renderPriority={AFTER_CARD_RENDER}
+        >
           <GizmoViewport />
         </GizmoHelper>
       </Canvas>
@@ -159,35 +171,51 @@ function MarkerPlane({ marker }: { marker: MarkerInfo | null }) {
   return <MarkerImage marker={marker} />
 }
 
+function CardSurface({
+  widthOverHeight,
+  children,
+}: {
+  widthOverHeight: number
+  children: ReactNode
+}) {
+  const planeSize = markerPlaneSize(widthOverHeight)
+  return (
+    <group rotation={FLAT_ON_GROUND} position={[0, BELOW_OBJECTS, 0]}>
+      <mesh renderOrder={BEFORE_ALL_OBJECTS} receiveShadow>
+        <planeGeometry args={planeSize} />
+        {children}
+      </mesh>
+      <GridBlocker planeSize={planeSize} />
+    </group>
+  )
+}
+
+function GridBlocker({ planeSize }: { planeSize: [number, number] }) {
+  return (
+    <mesh renderOrder={AFTER_ALL_OBJECTS}>
+      <planeGeometry args={planeSize} />
+      <meshBasicMaterial colorWrite={false} />
+    </mesh>
+  )
+}
+
 function MarkerImage({ marker }: { marker: MarkerInfo }) {
   const texture = useTexture(marker.imageUrl, (loaded) => {
     loaded.colorSpace = SRGBColorSpace
   })
   return (
-    <mesh
-      rotation={FLAT_ON_GROUND}
-      position={[0, BELOW_OBJECTS, 0]}
-      receiveShadow
-    >
-      <planeGeometry args={markerPlaneSize(marker.widthOverHeight)} />
-      <meshStandardMaterial map={texture} />
-    </mesh>
+    <CardSurface widthOverHeight={marker.widthOverHeight}>
+      <meshStandardMaterial map={texture} depthWrite={false} />
+    </CardSurface>
   )
 }
 
 function MarkerPlaceholder() {
   return (
-    <mesh
-      rotation={FLAT_ON_GROUND}
-      position={[0, BELOW_OBJECTS, 0]}
-      receiveShadow
-    >
-      <planeGeometry
-        args={markerPlaneSize(cardDefaults.markerAspectWidthOverHeight)}
-      />
-      <meshStandardMaterial color="#4a4e58" />
+    <CardSurface widthOverHeight={cardDefaults.markerAspectWidthOverHeight}>
+      <meshStandardMaterial color="#4a4e58" depthWrite={false} />
       <Edges color="#8a90a0" />
-    </mesh>
+    </CardSurface>
   )
 }
 

@@ -380,12 +380,48 @@ const makeSunAimAndConstantsEditable = (card: Record<string, unknown>) => {
   return { ...card, version: 3, objects: migrated }
 }
 
+const addInsideOnlyToModels = (card: Record<string, unknown>) => {
+  const objects = card.objects as LegacyObject[]
+  return {
+    ...card,
+    version: 4,
+    objects: objects.map((object) => ({
+      ...object,
+      components: object.components.map((component) =>
+        component.type === 'model'
+          ? { ...component, insideOnly: false }
+          : component,
+      ),
+    })),
+  }
+}
+
+const withCatcherOption = (component: Record<string, unknown>) => {
+  if (component.type === 'shadow') return { castOnCatcher: true, ...component }
+  if (component.type === 'shadowCatcher') return { enabled: true, ...component }
+  return component
+}
+
+const addCatcherOptions = (card: Record<string, unknown>) => {
+  const objects = card.objects as LegacyObject[]
+  return {
+    ...card,
+    version: 5,
+    objects: objects.map((object) => ({
+      ...object,
+      components: object.components.map(withCatcherOption),
+    })),
+  }
+}
+
 const migrations: Record<
   number,
   (card: Record<string, unknown>) => Record<string, unknown>
 > = {
   1: moveShadowsIntoComponents,
   2: makeSunAimAndConstantsEditable,
+  3: addInsideOnlyToModels,
+  4: addCatcherOptions,
 }
 
 const migrateToCurrentVersion = (card: Record<string, unknown>) => {

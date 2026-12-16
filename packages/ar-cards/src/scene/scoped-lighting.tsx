@@ -9,10 +9,11 @@ import {
 } from 'react'
 import { useFrame } from '@react-three/fiber'
 import type { Object3D } from 'three'
+import { renderCardLayer } from './shadow-catcher-pass.ts'
 
 const SHARED_LAYER = 0
 const FIRST_SCOPE_LAYER = 1
-const LAST_SCOPE_LAYER = 31
+const LAST_SCOPE_LAYER = 29
 const TAKE_OVER_RENDERING = 1
 
 type LightScope = { root: Object3D; layer: number }
@@ -63,8 +64,7 @@ export function ScopedLightingRenderer({ children }: { children: ReactNode }) {
     gl.render(scene, camera)
     for (const scope of scopes.current) {
       if (!isShownInWorld(scope.root)) continue
-      camera.layers.set(scope.layer)
-      gl.render(scene, camera)
+      renderCardLayer({ gl, scene, camera }, scope.root, scope.layer)
     }
     camera.layers.set(SHARED_LAYER)
     gl.autoClear = autoClear
@@ -75,6 +75,14 @@ export function ScopedLightingRenderer({ children }: { children: ReactNode }) {
       {children}
     </ScopeRegistryContext.Provider>
   )
+}
+
+export function SingleCardRenderer() {
+  useFrame(({ gl, scene, camera }) => {
+    renderCardLayer({ gl, scene, camera }, scene, SHARED_LAYER)
+  }, TAKE_OVER_RENDERING)
+
+  return null
 }
 
 export function LightScope({ children }: { children: ReactNode }) {

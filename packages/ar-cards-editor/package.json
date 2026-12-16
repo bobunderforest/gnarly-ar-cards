@@ -1,6 +1,6 @@
 {
   "name": "@gnarlycode/ar-cards-editor",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Card editor, asset pipeline and CLI for @gnarlycode/ar-cards projects.",
   "license": "MIT",
   "repository": {

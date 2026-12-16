@@ -125,7 +125,9 @@ function ComponentView({
     case 'light':
       return <LightView light={component} shadow={shadow} />
     case 'shadowCatcher':
-      return <ShadowCatcherView catcher={component} />
+      return component.enabled ? (
+        <ShadowCatcherView catcher={component} />
+      ) : null
     case 'rotationMover':
     case 'linearMover':
     case 'shadow':
@@ -148,7 +150,9 @@ function ModelView({
     <Model
       url={url}
       largestDimension={model.largestDimension}
+      insideOnly={model.insideOnly}
       castShadow={shadow?.castShadow ?? false}
+      castOnCatcher={shadow?.castOnCatcher ?? true}
       receiveShadow={shadow?.receiveShadow ?? false}
     />
   )

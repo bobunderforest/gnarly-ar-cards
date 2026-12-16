@@ -1,21 +1,27 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useLayoutEffect, useMemo } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { AnimationMixer, Box3, Vector3 } from 'three'
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { useIsCardFound } from './card-found.tsx'
+import { showInsideOnly } from './inside-only.ts'
+import { setCastsOnShadowCatcher } from './shadow-catcher-pass.ts'
 
 type Props = {
   url: string
   largestDimension?: number
+  insideOnly?: boolean
   castShadow?: boolean
+  castOnCatcher?: boolean
   receiveShadow?: boolean
 }
 
 export function Model({
   url,
   largestDimension = 0.8,
+  insideOnly = false,
   castShadow = false,
+  castOnCatcher = true,
   receiveShadow = false,
 }: Props) {
   const gltf = useGLTF(url)
@@ -28,22 +34,29 @@ export function Model({
     ownSceneCopy.traverse((child) => {
       child.castShadow = castShadow
       child.receiveShadow = receiveShadow
+      setCastsOnShadowCatcher(child, castOnCatcher)
     })
-  }, [ownSceneCopy, castShadow, receiveShadow])
+  }, [ownSceneCopy, castShadow, castOnCatcher, receiveShadow])
 
-  const fitToCard = useMemo(() => {
+  useLayoutEffect(() => {
+    if (insideOnly) return showInsideOnly(ownSceneCopy)
+  }, [ownSceneCopy, insideOnly])
+
+  const restPose = useMemo(() => {
     ownSceneCopy.updateMatrixWorld(true)
     const preciseVertexBounds = new Box3().setFromObject(ownSceneCopy, true)
     const dims = preciseVertexBounds.getSize(new Vector3())
-    const scale = largestDimension / Math.max(dims.x, dims.y, dims.z)
     const center = preciseVertexBounds.getCenter(new Vector3())
     const baseOnCardSurface: [number, number, number] = [
       -center.x,
       -preciseVertexBounds.min.y,
       -center.z,
     ]
-    return { scale, baseOnCardSurface }
-  }, [ownSceneCopy, largestDimension])
+    return {
+      largestDimension: Math.max(dims.x, dims.y, dims.z),
+      baseOnCardSurface,
+    }
+  }, [ownSceneCopy])
 
   const mixer = useMemo(() => {
     const mixer = new AnimationMixer(ownSceneCopy)
@@ -62,8 +75,8 @@ export function Model({
   })
 
   return (
-    <group scale={fitToCard.scale}>
-      <primitive object={ownSceneCopy} position={fitToCard.baseOnCardSurface} />
+    <group scale={largestDimension / restPose.largestDimension}>
+      <primitive object={ownSceneCopy} position={restPose.baseOnCardSurface} />
     </group>
   )
 }

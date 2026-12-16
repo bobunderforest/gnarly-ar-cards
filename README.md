@@ -70,7 +70,21 @@ pnpm lint
 
 For a different app shell, skip `ar-cards-app` and use `@gnarlycode/ar-cards` directly: `arCardsContent()` from `/vite`, and `CardScene` from `/scene` wrapped in `CardFoundProvider` fed by your own tracking.
 
-To work on these packages and a project together, link the project to a checkout (`link:../ar-cards/packages/ar-cards-app`, same for the editor) and give Vite `resolve.dedupe` for react, react-dom, three, @react-three/fiber and @react-three/drei: linked packages resolve dependencies from this repo, and two copies break hooks and `instanceof`. While linked, a project can read package source instead of `dist/` by adding the `source` condition: tsconfig `customConditions`, Vite `resolve.conditions`, and `node --conditions=source` for the CLI.
+## Testing a change in a project before publishing
+
+From this repo, point a project at the local packages, then restart its dev server and editor:
+
+```bash
+pnpm link-project ../my-ar-project
+```
+
+- After changing package code, run `pnpm build` here; the project's dev server reloads. Editor UI changes show up without a build. Restart the editor after changing its server code.
+- Only the project's `node_modules` changes, nothing to commit. `pnpm build` in a linked project ships the local code, so unlink before deploying.
+- `pnpm install` in the project puts the npm versions back; link again after it.
+
+```bash
+pnpm unlink-project ../my-ar-project
+```
 
 ## Releasing
 

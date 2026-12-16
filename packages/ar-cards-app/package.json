@@ -1,6 +1,6 @@
 {
   "name": "@gnarlycode/ar-cards-app",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "AR app for @gnarlycode/ar-cards projects: 8th Wall tracking, card rendering, songs and a Vite plugin that ships the engine.",
   "license": "MIT",
   "repository": {

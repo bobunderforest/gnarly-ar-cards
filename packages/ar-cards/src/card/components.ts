@@ -134,6 +134,7 @@ export const componentDefinitions: {
       type: 'model',
       file: null,
       largestDimension: cardDefaults.modelLargestDimension,
+      insideOnly: false,
     }),
     fields: [
       { key: 'file', label: 'File', kind: 'asset', assetKind: 'model' },
@@ -145,6 +146,7 @@ export const componentDefinitions: {
         max: 2,
         step: 0.01,
       },
+      { key: 'insideOnly', label: 'Inside only', kind: 'boolean' },
     ],
   },
   light: {
@@ -211,6 +213,7 @@ export const componentDefinitions: {
       type: 'shadow',
       castShadow: true,
       receiveShadow: false,
+      castOnCatcher: true,
       ...cardDefaults.shadow,
     }),
     fields: [
@@ -219,6 +222,12 @@ export const componentDefinitions: {
         label: 'Cast',
         kind: 'boolean',
         isVisible: (_, object) => hasLight(object) || hasModel(object),
+      },
+      {
+        key: 'castOnCatcher',
+        label: 'On catcher',
+        kind: 'boolean',
+        isVisible: (shadow, object) => shadow.castShadow && hasModel(object),
       },
       {
         key: 'receiveShadow',
@@ -297,10 +306,12 @@ export const componentDefinitions: {
     label: 'Shadow Catcher',
     create: () => ({
       type: 'shadowCatcher',
+      enabled: true,
       size: cardDefaults.shadowCatcher.size,
       opacity: cardDefaults.shadowCatcher.opacity,
     }),
     fields: [
+      { key: 'enabled', label: 'Enabled', kind: 'boolean' },
       {
         key: 'size',
         label: 'Size',

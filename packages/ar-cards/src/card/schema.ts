@@ -1,4 +1,4 @@
-export const CARD_DOCUMENT_VERSION = 3
+export const CARD_DOCUMENT_VERSION = 5
 
 export const CARD_CENTER_TARGET = 'card-center'
 
@@ -14,6 +14,7 @@ export type ModelComponent = {
   type: 'model'
   file: string | null
   largestDimension: number
+  insideOnly: boolean
 }
 
 export type LightKind = 'point' | 'directional'
@@ -32,6 +33,7 @@ export type ShadowComponent = {
   type: 'shadow'
   castShadow: boolean
   receiveShadow: boolean
+  castOnCatcher: boolean
   mapSize: number
   bias: number
   normalBias: number
@@ -43,6 +45,7 @@ export type ShadowComponent = {
 
 export type ShadowCatcherComponent = {
   type: 'shadowCatcher'
+  enabled: boolean
   size: number
   opacity: number
 }

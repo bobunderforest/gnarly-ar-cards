@@ -14,6 +14,7 @@ import type {
   Vector3Tuple,
 } from '../card/schema.ts'
 import { useSceneObjectRegistry } from './scene-object-registry.tsx'
+import { shadowCatcherUserData } from './shadow-catcher-pass.ts'
 
 const LOCAL_DOWN: Vector3Tuple = [0, -1, 0]
 
@@ -174,7 +175,7 @@ export function ShadowCatcherView({
   useEffect(() => () => geometry.dispose(), [geometry])
 
   return (
-    <mesh geometry={geometry} receiveShadow>
+    <mesh geometry={geometry} userData={shadowCatcherUserData} receiveShadow>
       <shadowMaterial opacity={catcher.opacity} depthWrite={false} />
     </mesh>
   )

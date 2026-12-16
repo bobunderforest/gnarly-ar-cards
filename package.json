@@ -7,6 +7,8 @@
     "build": "pnpm --filter \"./packages/*\" run build",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "lint": "eslint .",
+    "link-project": "pnpm build && node scripts/local-packages.ts link",
+    "unlink-project": "node scripts/local-packages.ts unlink",
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "pnpm build && changeset publish"
