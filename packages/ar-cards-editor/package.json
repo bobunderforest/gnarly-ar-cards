@@ -2,9 +2,10 @@
   "name": "@gnarlycode/ar-cards-editor",
   "version": "0.1.0",
   "description": "Card editor, asset pipeline and CLI for @gnarlycode/ar-cards projects.",
+  "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bobunderforest/ar-cards.git",
+    "url": "git+https://github.com/bobunderforest/gnarly-ar-cards.git",
     "directory": "packages/ar-cards-editor"
   },
   "type": "module",

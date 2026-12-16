@@ -2,9 +2,10 @@
   "name": "@gnarlycode/editor-ui",
   "version": "0.1.0",
   "description": "Generic React editor widgets: property fields, dock layout, tree view, undo history, Unreal-style property clipboard.",
+  "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bobunderforest/ar-cards.git",
+    "url": "git+https://github.com/bobunderforest/gnarly-ar-cards.git",
     "directory": "packages/editor-ui"
   },
   "type": "module",

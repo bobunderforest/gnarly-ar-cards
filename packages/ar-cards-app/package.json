@@ -2,9 +2,10 @@
   "name": "@gnarlycode/ar-cards-app",
   "version": "0.1.0",
   "description": "AR app for @gnarlycode/ar-cards projects: 8th Wall tracking, card rendering, songs and a Vite plugin that ships the engine.",
+  "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bobunderforest/ar-cards.git",
+    "url": "git+https://github.com/bobunderforest/gnarly-ar-cards.git",
     "directory": "packages/ar-cards-app"
   },
   "type": "module",

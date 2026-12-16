@@ -2,9 +2,10 @@
   "name": "@gnarlycode/ar-cards",
   "version": "0.1.0",
   "description": "Card format, React Three Fiber card scene renderer and Vite content plugin for image-tracked AR cards.",
+  "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bobunderforest/ar-cards.git",
+    "url": "git+https://github.com/bobunderforest/gnarly-ar-cards.git",
     "directory": "packages/ar-cards"
   },
   "type": "module",

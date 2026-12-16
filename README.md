@@ -82,7 +82,7 @@ pnpm version-packages   # apply pending changesets: versions + changelogs
 pnpm release            # build and publish what is not on npm yet
 ```
 
-First release needs an npm organization named `gnarlycode`, `npm login` as a member, and a license (`license` field in each package plus a `LICENSE` file).
+Publishing needs `npm login` as a member of the `gnarlycode` npm organization.
 
 ## Structure
 
@@ -101,6 +101,6 @@ packages/
   editor-ui/          generic editor widgets and property clipboard
 ```
 
-## 8th Wall license
+## License
 
-`ar-cards-app` depends on the MIT-licensed 8th Wall engine and on its SLAM module, which comes from the 8th Wall Distributed Engine Binary under a limited-use license that requires attribution; see its [permitted use FAQ](https://8thwall.org/docs/migration/faq#distributed-engine-binary-license-and-permitted-use). The Vite plugin ships the license files with every build.
+The packages are MIT-licensed. `ar-cards-app` depends on the MIT-licensed 8th Wall engine and on its SLAM module, which comes from the 8th Wall Distributed Engine Binary under a limited-use license that requires attribution; see its [permitted use FAQ](https://8thwall.org/docs/migration/faq#distributed-engine-binary-license-and-permitted-use). The Vite plugin ships the license files with every build.
