@@ -6,9 +6,9 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react'
-import type { Axis, SliderRange } from '../../types'
-import { cns } from '../../utils/classnames'
-import { clamp, decimalsOf, roundTo } from '../../utils/numbers'
+import type { Axis, SliderRange } from '../../types.ts'
+import { cns } from '../../utils/classnames.ts'
+import { clamp, decimalsOf, roundTo } from '../../utils/numbers.ts'
 
 const axisAccentClass: Record<Axis, string> = {
   x: 'border-l-3 border-l-axis-x',

@@ -1,5 +1,5 @@
-import type { Vector3 } from '../types'
-import { roundTo } from './numbers'
+import type { Vector3 } from '../types.ts'
+import { roundTo } from './numbers.ts'
 
 export const sameVector = (a: Vector3, b: Vector3) =>
   a.every((value, index) => value === b[index])

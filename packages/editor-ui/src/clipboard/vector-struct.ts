@@ -1,9 +1,9 @@
-import type { Vector3 } from '../types'
+import type { Vector3 } from '../types.ts'
 import {
   isStruct,
   type PropertyStruct,
   type PropertyValue,
-} from './property-text'
+} from './property-text.ts'
 
 const AXIS_NAMES = ['X', 'Y', 'Z'] as const
 

@@ -5,7 +5,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react'
-import { IconButton } from '../controls/icon-button'
+import { IconButton } from '../controls/icon-button.tsx'
 
 type Props = {
   title: ReactNode

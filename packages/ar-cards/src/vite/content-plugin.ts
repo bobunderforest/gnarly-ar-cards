@@ -1,4 +1,3 @@
-import type { Plugin } from 'vite'
 import { contentLayout, type AssetKind } from '../config/content-layout.ts'
 
 export const CONTENT_MODULE_ID = 'virtual:ar-cards/content'
@@ -35,7 +34,13 @@ ${assetUrlEntries}
 export const storedAppSettings = Object.values(${globOf([fromRoot(contentLayout.appSettingsFile)], EAGER_JSON)})[0] ?? {}
 `
 
-export const arCardsContent = (): Plugin => ({
+export type ContentPlugin = {
+  name: string
+  resolveId: (id: string) => string | null
+  load: (id: string) => string | null
+}
+
+export const arCardsContent = (): ContentPlugin => ({
   name: 'ar-cards-content',
   resolveId: (id) =>
     id === CONTENT_MODULE_ID ? resolvedContentModuleId : null,

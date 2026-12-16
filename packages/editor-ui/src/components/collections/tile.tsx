@@ -1,5 +1,5 @@
 import type { LiHTMLAttributes, ReactNode } from 'react'
-import { cns } from '../../utils/classnames'
+import { cns } from '../../utils/classnames.ts'
 
 type Props = Omit<LiHTMLAttributes<HTMLLIElement>, 'children'> & {
   icon: ReactNode

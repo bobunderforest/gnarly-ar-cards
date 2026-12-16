@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes } from 'react'
-import { cns } from '../../utils/classnames'
+import { cns } from '../../utils/classnames.ts'
 
 export const buttonLookClass =
   'inline-block cursor-pointer rounded-md border border-edge bg-panel-raised px-10 py-4 hover:border-muted'

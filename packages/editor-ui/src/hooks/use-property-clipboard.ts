@@ -2,11 +2,11 @@ import { useRef, useState, type MouseEvent, type PointerEvent } from 'react'
 import {
   parsePropertyValue,
   type PropertyValue,
-} from '../clipboard/property-text'
+} from '../clipboard/property-text.ts'
 import {
   copyToClipboard,
   readClipboardText,
-} from '../clipboard/system-clipboard'
+} from '../clipboard/system-clipboard.ts'
 
 const FEEDBACK_MS = 450
 

@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { HexColorInput, HexColorPicker } from 'react-colorful'
-import { useAnchoredPosition } from '../../hooks/use-anchored-position'
-import { useDismiss } from '../../hooks/use-dismiss'
-import { cns } from '../../utils/classnames'
+import { useAnchoredPosition } from '../../hooks/use-anchored-position.ts'
+import { useDismiss } from '../../hooks/use-dismiss.ts'
+import { cns } from '../../utils/classnames.ts'
 
 const SHORT_HEX = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i
 

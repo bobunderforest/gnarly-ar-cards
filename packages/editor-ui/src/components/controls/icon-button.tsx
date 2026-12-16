@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes } from 'react'
-import { cns } from '../../utils/classnames'
+import { cns } from '../../utils/classnames.ts'
 
 export function IconButton({
   className,

@@ -1,5 +1,5 @@
 import type { HTMLAttributes, ReactNode } from 'react'
-import { ResetSlot } from './reset-slot'
+import { ResetSlot } from './reset-slot.tsx'
 
 type FieldRowProps = {
   label: string

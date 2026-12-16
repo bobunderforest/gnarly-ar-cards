@@ -1,12 +1,19 @@
-import { structToVector, vectorToStruct } from '../../clipboard/vector-struct'
-import { usePropertyClipboard } from '../../hooks/use-property-clipboard'
-import type { Axis, Vector3 } from '../../types'
-import { cns } from '../../utils/classnames'
-import { decimalsOf } from '../../utils/numbers'
-import { sameVector, scaledUniformly, withAxisValue } from '../../utils/vectors'
-import { ResetSlot } from './reset-slot'
-import { ScrubNumberField } from '../controls/scrub-number-field'
-import { PadlockIcon } from './padlock-icon'
+import {
+  structToVector,
+  vectorToStruct,
+} from '../../clipboard/vector-struct.ts'
+import { usePropertyClipboard } from '../../hooks/use-property-clipboard.ts'
+import type { Axis, Vector3 } from '../../types.ts'
+import { cns } from '../../utils/classnames.ts'
+import { decimalsOf } from '../../utils/numbers.ts'
+import {
+  sameVector,
+  scaledUniformly,
+  withAxisValue,
+} from '../../utils/vectors.ts'
+import { ResetSlot } from './reset-slot.tsx'
+import { ScrubNumberField } from '../controls/scrub-number-field.tsx'
+import { PadlockIcon } from './padlock-icon.tsx'
 
 const AXES: Axis[] = ['x', 'y', 'z']
 

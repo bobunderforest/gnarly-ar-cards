@@ -1,5 +1,5 @@
 import { useState, type DragEvent } from 'react'
-import { cns } from '../utils/classnames'
+import { cns } from '../utils/classnames.ts'
 
 type Options = {
   accepts: (event: DragEvent) => boolean

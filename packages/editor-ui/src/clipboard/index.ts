@@ -1,2 +1,2 @@
-export * from './property-text'
-export { structToVector, vectorToStruct } from './vector-struct'
+export * from './property-text.ts'
+export { structToVector, vectorToStruct } from './vector-struct.ts'

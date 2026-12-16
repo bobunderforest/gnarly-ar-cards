@@ -1,7 +1,12 @@
 {
   "name": "@gnarlycode/ar-cards",
   "version": "0.1.0",
-  "private": true,
+  "description": "Card format, React Three Fiber card scene renderer and Vite content plugin for image-tracked AR cards.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bobunderforest/ar-cards.git",
+    "directory": "packages/ar-cards"
+  },
   "type": "module",
   "exports": {
     ".": {
@@ -35,13 +40,7 @@
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "react": "^19.3.1",
-    "three": "^0.187.0",
-    "vite": "^8.3.7"
-  },
-  "peerDependenciesMeta": {
-    "vite": {
-      "optional": true
-    }
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@react-three/drei": "^10.7.9",
@@ -50,7 +49,9 @@
     "@types/three": "^0.187.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "react": "^19.3.1",
-    "three": "^0.187.0",
-    "vite": "^8.3.7"
+    "three": "^0.187.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

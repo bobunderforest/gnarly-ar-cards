@@ -1,5 +1,5 @@
-import type { SliderRange } from '../../types'
-import { ScrubNumberField } from './scrub-number-field'
+import type { SliderRange } from '../../types.ts'
+import { ScrubNumberField } from './scrub-number-field.tsx'
 
 type NumberSliderProps = SliderRange & {
   label: string

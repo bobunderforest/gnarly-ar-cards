@@ -2,12 +2,15 @@ import { useState } from 'react'
 import type {
   PropertyStruct,
   PropertyValue,
-} from '../../clipboard/property-text'
-import { structToVector, vectorToStruct } from '../../clipboard/vector-struct'
-import { usePropertyClipboard } from '../../hooks/use-property-clipboard'
-import type { Vector3 } from '../../types'
-import { SectionHeading } from '../layout/section-heading'
-import { VectorField } from './vector-field'
+} from '../../clipboard/property-text.ts'
+import {
+  structToVector,
+  vectorToStruct,
+} from '../../clipboard/vector-struct.ts'
+import { usePropertyClipboard } from '../../hooks/use-property-clipboard.ts'
+import type { Vector3 } from '../../types.ts'
+import { SectionHeading } from '../layout/section-heading.tsx'
+import { VectorField } from './vector-field.tsx'
 
 export type TransformFieldSpec<Key extends string> = {
   key: Key

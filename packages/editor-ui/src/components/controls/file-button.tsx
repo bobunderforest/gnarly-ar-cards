@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { cns } from '../../utils/classnames'
-import { buttonLookClass } from './button'
+import { cns } from '../../utils/classnames.ts'
+import { buttonLookClass } from './button.tsx'
 
 type Props = {
   children: ReactNode

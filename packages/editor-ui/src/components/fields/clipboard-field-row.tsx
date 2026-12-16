@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
-import type { PropertyValue } from '../../clipboard/property-text'
-import { usePropertyClipboard } from '../../hooks/use-property-clipboard'
-import { FieldRow } from './field-row'
+import type { PropertyValue } from '../../clipboard/property-text.ts'
+import { usePropertyClipboard } from '../../hooks/use-property-clipboard.ts'
+import { FieldRow } from './field-row.tsx'
 
 type Props = {
   label: string

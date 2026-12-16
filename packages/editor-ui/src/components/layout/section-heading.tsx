@@ -1,5 +1,5 @@
 import type { HTMLAttributes } from 'react'
-import { cns } from '../../utils/classnames'
+import { cns } from '../../utils/classnames.ts'
 
 export function SectionHeading({
   className,

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cns } from '../../utils/classnames'
+import { cns } from '../../utils/classnames.ts'
 
 export type TreeItem<Id> = {
   id: Id

@@ -1,4 +1,4 @@
-import { formatPropertyValue, type PropertyValue } from './property-text'
+import { formatPropertyValue, type PropertyValue } from './property-text.ts'
 
 let lastCopiedText: string | null = null
 

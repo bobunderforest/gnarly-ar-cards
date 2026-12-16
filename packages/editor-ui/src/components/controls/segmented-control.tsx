@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ButtonGroup } from './button-group'
+import { ButtonGroup } from './button-group.tsx'
 
 export type SegmentOption<Value extends string> = {
   value: Value

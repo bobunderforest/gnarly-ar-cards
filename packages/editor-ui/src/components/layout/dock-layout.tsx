@@ -10,7 +10,7 @@ import {
 } from 'dockview-react'
 import 'dockview-react/dist/styles/dockview.css'
 import type { FunctionComponent } from 'react'
-import { cns } from '../../utils/classnames'
+import { cns } from '../../utils/classnames.ts'
 
 export type { DockviewApi, IDockviewPanelProps } from 'dockview-react'
 

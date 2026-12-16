@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "jsx": "preserve",
+    "types": ["node"],
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true
+  },
+  "include": [
+    "packages/ar-cards-editor/server",
+    "packages/ar-cards-editor/project",
+    "packages/ar-cards-editor/api",
+    "packages/ar-cards-editor/config",
+    "packages/ar-cards-editor/asset-pipeline",
+    "packages/ar-cards-editor/cli",
+    "packages/ar-cards/src/index.ts"
+  ]
+}
