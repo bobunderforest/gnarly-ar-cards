@@ -1,6 +1,6 @@
 {
   "name": "@gnarlycode/editor-ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Generic React editor widgets: property fields, dock layout, tree view, undo history, Unreal-style property clipboard.",
   "license": "MIT",
   "repository": {

@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, statSync } from 'node:fs'
 import {
   assetKinds,
   contentLayout,
@@ -18,10 +18,16 @@ const isAssetKind = (value: string): value is AssetKind =>
 const megabytes = (path: string) =>
   (statSync(path).size / 1024 / 1024).toFixed(2)
 
+const sourceFilesOf = (kind: AssetKind) => {
+  const sourceDir = absolutePath(contentLayout.assets[kind].sourceDir)
+  if (!existsSync(sourceDir)) return []
+  return readdirSync(sourceDir).filter((file) => isAssetSourceFile(kind, file))
+}
+
 const optimizeAssetsOfKind = async (kind: AssetKind) => {
-  const sources = readdirSync(
-    absolutePath(contentLayout.assets[kind].sourceDir),
-  ).filter((file) => isAssetSourceFile(kind, file))
+  const sources = sourceFilesOf(kind)
+  if (sources.length === 0)
+    console.log(`No ${kind} files in ${contentLayout.assets[kind].sourceDir}`)
   for (const file of sources) {
     const input = absolutePath(assetSourcePath(kind, file))
     const output = absolutePath(

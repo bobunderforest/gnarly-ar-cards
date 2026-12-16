@@ -1,4 +1,5 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { dirname } from 'node:path'
 import {
   contentLayout,
   defaultAppSettings,
@@ -22,6 +23,7 @@ export const saveAppSettings = async (value: unknown) => {
   } catch (error) {
     throw badRequest((error as Error).message)
   }
+  await mkdir(dirname(settingsPath), { recursive: true })
   await writeFile(settingsPath, `${JSON.stringify(settings, null, 2)}\n`)
   return settings
 }

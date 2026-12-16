@@ -1,6 +1,6 @@
 {
   "name": "@gnarlycode/ar-cards-editor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Card editor, asset pipeline and CLI for @gnarlycode/ar-cards projects.",
   "license": "MIT",
   "repository": {
@@ -22,8 +22,13 @@
   },
   "files": [
     "dist",
-    "client"
+    "client",
+    "api",
+    "config"
   ],
+  "engines": {
+    "node": "^22.18.0 || >=23.6.0"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "prepare": "tsc -p tsconfig.build.json"

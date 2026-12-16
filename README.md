@@ -20,7 +20,7 @@ pnpm lint
 
 ## Using it in a project
 
-1. Install the packages, and allow sharp's install script (the editor's image processing). In `pnpm-workspace.yaml`: `allowBuilds: { sharp: true }`.
+1. Use Node 22.18 or newer (the editor loads `ar-cards.config.ts` directly). Install the packages, and allow sharp's install script (the editor's image processing). In `pnpm-workspace.yaml`: `allowBuilds: { sharp: true }`.
 
    ```bash
    pnpm add @gnarlycode/ar-cards-app react react-dom three @react-three/fiber @react-three/drei
